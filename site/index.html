@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Warm Nest Games</title>
+<meta name="description" content="Warm Nest Games 溫暖小窩工作室：台灣的獨立遊戲工作室，做讓人想慢慢待著的溫暖小遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫暖、安靜；像推開一扇亮著燈的門
+   IDEA 「回家」：黃昏走向小屋 → 天色變暗、窗燈亮起 → 推門進去被暖光包住 → 屋裡看作品 → 工作室的檯燈 → 夜裡燈為你亮著
+   PICTURE 首屏是可推進的三層視差繪本（天空／小屋／草叢）＋窗燈光暈層；結尾夜景隨捲動開燈
+   COLOUR 奶油 #FBF4EA、可可 #3B2A20、陶土 #D9774B、燈光金 #FFC979、夜藍 #1B2140
+   TYPE 標題 jf 粉圓（Huninn）、內文思源黑體（Noto Sans TC）；全站不用明體
+   LAYOUT 首屏滿版、標題左側；手機標題在上、小屋在下 */
+:root{--bg:#FBF4EA;--paper:#FFFDF8;--ink:#3B2A20;--mute:#7A6455;--clay:#D9774B;--clay-d:#B85E35;--lamp:#FFC979;--night:#1B2140;--line:#EADCCB}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.brand,.hand{font-family:"Huninn","Noto Sans TC","PingFang TC",sans-serif;font-weight:400}
+h1 span,h2 span{white-space:nowrap}
+a{color:inherit}
+img{display:block}
+.gut{padding-left:max(6vw,20px,env(safe-area-inset-left,0px));padding-right:max(6vw,20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* ---------- 導覽列 ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px;color:#fff;transition:background .4s,color .4s,box-shadow .4s}
+nav.solid{background:rgba(251,244,234,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+nav.dark{background:rgba(27,33,64,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;box-shadow:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:21px;text-shadow:0 1px 10px rgba(70,35,10,.3)}
+nav.solid .brand{text-shadow:none}
+.brand svg{width:32px;height:32px;flex:none}
+.links{display:flex;gap:28px;font-size:15px;letter-spacing:.04em}
+.links a{text-decoration:none;opacity:.9;transition:opacity .2s,color .2s}
+.links a:hover{opacity:1;color:var(--lamp)}
+nav.solid .links a:hover{color:var(--clay)}
+
+/* ---------- 首屏：回家 ---------- */
+.hero{position:relative;height:340vh;background:#F2D2B2;overflow-x:clip}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#F2D2B2}
+.ly{position:absolute;will-change:transform}
+.sky{left:0;right:0;bottom:-2vh;height:min(calc(100vw / 2.33 + 2vh),104vh)}
+#lGlow::before{display:none}
+.sky::before{content:"";position:absolute;left:0;right:0;top:-1px;height:18%;z-index:1;background:linear-gradient(var(--topc,#DFBDAD),transparent);pointer-events:none}
+.hero .stage{background:var(--topc,#DFBDAD)}
+.nightpic img{opacity:0}
+.vwrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+#vNight{opacity:0}
+.catcv{position:absolute;left:0;top:0;pointer-events:none;image-rendering:auto}
+.cat{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;animation:catb 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes catb{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.028)}}
+.studio .bg video,.home .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.studio .bg video{object-position:52% 50%}
+@media (max-width:820px){.studio .bg video{object-position:43% 50%}}
+.home .pic video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);opacity:0;object-fit:fill}
+.sky>picture>img,.sglow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 100%)}
+.sglow{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.dusk{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#1F2552 0%,#3A3A6E 45%,#6B4E6E 80%,#7C5560 100%);mix-blend-mode:multiply;opacity:0}
+.sun{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.sun .halo{position:absolute;left:-36vmax;top:-36vmax;width:72vmax;height:72vmax;border-radius:50%;background:radial-gradient(rgba(255,236,190,.75),rgba(255,206,140,.35) 18%,rgba(255,180,120,.12) 40%,transparent 66%);mix-blend-mode:screen;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.85}}
+.sun .rays{position:absolute;left:-90vmax;top:-90vmax;width:180vmax;height:180vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,226,170,.16) 0deg 3deg,transparent 3deg 11deg,rgba(255,226,170,.09) 11deg 13deg,transparent 13deg 21deg);-webkit-mask:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.5) 30%,transparent 70%);mask:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.5) 30%,transparent 70%);mix-blend-mode:screen;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.warmcur{position:absolute;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;background:radial-gradient(rgba(255,214,150,.22),rgba(255,200,130,.08) 40%,transparent 68%);mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+.starfield{position:absolute;left:0;right:0;top:0;height:45%;opacity:0;pointer-events:none}
+.starfield i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.6);animation:tw var(--d,3s) ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.house{right:11vw;bottom:8vh;width:min(46vw,780px)}
+.house img{width:100%;height:auto}
+.house .glow{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.house .glow img{width:100%;height:auto}
+.grass{left:-4vw;right:-4vw;bottom:-3vh}
+.grass img{width:100%;height:auto;position:relative;z-index:1}
+.grass::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 6px);height:60vh;background:linear-gradient(#757b4b,#5d683b)}
+.flies{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.flies i{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFE9A8;box-shadow:0 0 12px 5px rgba(255,205,110,.55);animation:fly var(--d,7s) ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0);opacity:.15}50%{opacity:1}100%{transform:translate(var(--x,30px),var(--y,-40px));opacity:.25}}
+.doorlight{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--dx,70%) var(--dy,60%),rgba(255,248,234,1) 0,rgba(255,240,214,.92) calc(var(--r,0px) * .18),rgba(255,214,160,.62) calc(var(--r,0px) * .42),rgba(255,188,118,.24) calc(var(--r,0px) * .7),rgba(255,170,90,0) var(--r,0px))}
+.creamfill{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
+.wtitle{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;opacity:0;pointer-events:none}
+.wtitle h2{font-size:clamp(40px,5.4vw,76px);margin:0;line-height:1.2;color:var(--ink)}
+.wtitle .eyebrow{margin-bottom:14px}
+.title{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:860px;will-change:transform,opacity}
+.eyebrow{font-size:13px;letter-spacing:.22em;font-weight:700;color:var(--clay-d);margin-bottom:18px}
+h1{font-size:clamp(40px,4.6vw,64px);line-height:1.2;margin:0;color:#3A241A;letter-spacing:.02em;text-shadow:0 2px 22px rgba(255,238,218,.85)}
+.lead{font-size:clamp(17px,1.45vw,20px);color:#5A4234;max-width:28em;margin:22px 0 0;text-shadow:0 1px 12px rgba(255,238,218,.95)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;background:var(--clay);color:#fff;text-decoration:none;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(185,94,53,.3);transition:transform .25s,background .25s,box-shadow .25s}
+.btn:hover{background:var(--clay-d);transform:translateY(-2px);box-shadow:0 14px 30px rgba(185,94,53,.36)}
+.btn.ghost{background:rgba(255,253,248,.78);color:var(--ink);box-shadow:none;backdrop-filter:blur(6px)}
+.caption{position:absolute;left:0;right:0;top:20vh;text-align:center;color:#FFF3DD;opacity:0;pointer-events:none;will-change:opacity,transform}
+.caption p{margin:0;font-family:"Huninn",sans-serif;font-size:clamp(26px,3.2vw,44px);line-height:1.35;text-shadow:0 2px 24px rgba(20,16,50,.7)}
+.caption small{display:block;margin-top:12px;font-size:15px;letter-spacing:.12em;color:#F1DCC0;font-family:"Noto Sans TC",sans-serif}
+.hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);color:#fff;font-size:12px;letter-spacing:.3em;text-align:center;text-shadow:0 1px 8px rgba(60,30,10,.5)}
+.hint span{display:block;width:2px;height:36px;margin:8px auto 0;background:linear-gradient(#fff,transparent);animation:drip 2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- 歡迎回家 ---------- */
+.welcome{position:relative;z-index:2;margin-top:-34vh;padding-block:0 90px;text-align:center}
+.welcome h2{font-size:clamp(36px,4.6vw,62px);line-height:1.25;margin:0}
+.welcome .intro{max-width:32em;margin:26px auto 0;color:var(--mute);font-size:18px}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1080px;margin:64px auto 0;text-align:left}
+.vals>*{min-width:0}
+.val{position:relative;padding:28px 26px 26px;border-radius:24px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.val::before{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-90px;border-radius:50%;background:radial-gradient(rgba(255,201,121,.55),transparent 70%);opacity:.0;transition:opacity .9s}
+.val.in::before{opacity:1}
+.val .n{font-family:"Huninn",sans-serif;font-size:15px;color:var(--clay);letter-spacing:.1em}
+.val h3{font-size:24px;margin:8px 0 0;line-height:1.3}
+.val p{margin:10px 0 0;color:var(--mute);font-size:15.5px}
+
+/* ---------- 作品 ---------- */
+.works{padding-block:40px 130px;background:var(--bg)}
+.works-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:40px}
+.works-head h2{font-size:clamp(34px,3.8vw,50px);margin:0;line-height:1.2}
+.works-head p{margin:0;color:var(--mute);max-width:26em}
+.work{--mx:70%;--my:30%;position:relative;display:grid;grid-template-columns:1.12fr 1fr;min-height:460px;margin-bottom:36px;border-radius:34px;overflow:hidden;background:var(--c1);color:#fff;text-decoration:none;isolation:isolate;box-shadow:0 30px 60px -30px rgba(60,30,10,.35);transform:translateZ(0)}
+.work>*{min-width:0}
+.work:nth-of-type(even){grid-template-columns:1fr 1.12fr}
+.work:nth-of-type(even) .w-art{order:2}
+.work::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx) var(--my),rgba(255,226,170,.28),transparent 60%);opacity:var(--lit,0);transition:opacity .5s;z-index:2}
+.w-art{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,var(--c2),var(--c1))}
+.w-art.cream{background:radial-gradient(90% 90% at 50% 40%,#FBF1E4,#EBDCC8)}
+.w-art .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:"Huninn",sans-serif;font-size:clamp(56px,8.4vw,124px);line-height:1;color:rgba(255,255,255,.15);user-select:none;will-change:transform;text-align:center}
+.w-art img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;will-change:transform}
+.w-art img.contain{object-fit:contain;top:4%;height:92%}
+.w-body{position:relative;z-index:3;padding:clamp(30px,4.2vw,60px);display:flex;flex-direction:column;justify-content:center}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.06em;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2);margin-bottom:20px}
+.work h3{font-size:clamp(32px,3.3vw,46px);line-height:1.2;margin:0}
+.work .en{font-family:"Huninn",sans-serif;font-size:18px;opacity:.75;margin-top:4px;letter-spacing:.04em}
+.work p{margin:18px 0 0;opacity:.93;max-width:27em}
+.more{margin-top:28px;display:inline-flex;align-items:center;gap:12px;font-weight:700}
+.more b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--c1);transition:transform .3s}
+.work:hover .more b{transform:translateX(6px)}
+
+/* ---------- 工作室 ---------- */
+.studio{position:relative;height:190vh;background:#14142A}
+.studio .stage{background:#14142A}
+.studio .bg{position:absolute;left:0;right:0;top:-6vh;bottom:-6vh;will-change:transform}
+.studio .bg img{width:100%;height:100%;object-fit:cover;object-position:52% 50%}
+.studio .dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--lx,61%) var(--ly,41%),rgba(12,10,28,0) 0,rgba(12,10,28,0) var(--lr,0px),rgba(12,10,28,.86) calc(var(--lr,0px) + 32vmax))}
+.studio .side{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 52% 46% at 18% 44%,rgba(16,14,34,.78),rgba(16,14,34,.4) 55%,transparent 80%)}
+.studio-txt{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:620px;color:#fff;will-change:opacity,transform}
+.studio-txt .eyebrow{color:var(--lamp)}
+.studio-txt h2{font-size:clamp(34px,4.2vw,56px);line-height:1.25;margin:0}
+.studio-txt p{margin:22px 0 0;color:#EDE2D6;font-size:18px;max-width:25em}
+
+/* ---------- 結尾：燈為你亮著 ---------- */
+.home{position:relative;height:230vh;background:var(--night)}
+.home .stage{background:#24375A}
+.home .pic{position:absolute;left:0;right:0;bottom:0;height:min(calc(100vw / 2.33),100vh)}
+.home .pic::before{content:"";position:absolute;left:0;right:0;top:-1px;height:18%;z-index:2;background:linear-gradient(#24375A,transparent);pointer-events:none}
+.home .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.home .on{opacity:0}
+.home .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(20,28,52,.55),transparent 40%)}
+.home .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw var(--d,3s) ease-in-out infinite}
+.lantern{position:absolute;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;background:radial-gradient(rgba(255,206,130,.32),rgba(255,206,130,.1) 40%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+.home-txt{position:absolute;left:0;right:0;top:0;text-align:center;padding-top:max(12vh,90px);color:#fff;will-change:opacity,transform}
+.home-txt h2{font-size:clamp(36px,4.6vw,62px);line-height:1.25;margin:0;text-shadow:0 2px 24px rgba(10,10,30,.6)}
+.home-txt p{margin:18px auto 0;color:#E6E0F0;max-width:26em;text-shadow:0 1px 12px rgba(10,10,30,.6)}
+.home-txt .btns{margin-top:28px;justify-content:center}
+footer{background:var(--night);color:#BDB7D2;font-size:14px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#fff;text-decoration:none}
+
+/* 進場（沒有 JS 時直接顯示） */
+.js .rv{opacity:0;transform:translateY(36px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .links{gap:16px;font-size:14px}
+  .hero{height:300vh}
+  .title{justify-content:flex-start;padding-top:calc(92px + env(safe-area-inset-top,0px))}
+  h1{font-size:clamp(30px,8.2vw,46px)}
+  .house{right:auto;left:7vw;width:86vw;bottom:12vh}
+  .grass{left:-45vw;right:-45vw}
+  .sky{--op:63% 100%;top:30vh;bottom:-2vh;height:auto}
+  .caption{top:16vh}
+  .vals{grid-template-columns:1fr;margin-top:44px}
+  .work,.work:nth-of-type(even){grid-template-columns:1fr;min-height:0}
+  .work:nth-of-type(even) .w-art{order:0}
+  .w-art{aspect-ratio:16/10}
+  .studio .side{background:linear-gradient(#14142A 0,#14142A 36vh,rgba(20,20,42,0) 46vh)}
+  .studio-txt{justify-content:flex-start;padding-top:calc(78px + env(safe-area-inset-top,0px))}
+  .studio-txt p{font-size:16px}
+  .studio .bg{top:auto;bottom:0;height:62vh}
+  .studio .bg img{object-position:43% 50%}
+  .home .pic{top:34vh;height:auto}
+  .home-txt{padding-top:max(12vh,86px)}
+  .home .pic img{object-position:63% 100%}
+}
+@media (max-width:480px){.links a:nth-child(2){display:none}.brand{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.flies i,.starfield i,.home .stars i,.hint span{animation:none}}
+</style>
+</head>
+<body>
+
+
+<nav class="gut" id="nav">
+  <a class="brand" href="#top" aria-label="Warm Nest Games 首頁"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 20 8l14 12v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#D9774B"/><rect x="16" y="22" width="8" height="13" rx="4" fill="#FBF4EA"/><circle cx="20" cy="17" r="2.4" fill="#FFC979"/></svg>Warm Nest Games</a>
+  <div class="links"><a href="#works">作品</a><a href="#studio">關於我們</a><a href="#home">聯絡</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stage" id="heroStage">
+    <div class="ly sky" id="lSky">
+      <picture><source media="(max-width:900px)" srcset="img/scene-s.webp"><img src="img/scene.webp" alt="黃昏的山坡上，一間屋頂像鳥巢的小屋，窗戶透出暖光，石板小路通往門口" id="sceneImg" fetchpriority="high"></picture>
+      <picture class="nightpic"><source media="(max-width:900px)" srcset="img/scene-night-s.webp"><img src="img/scene-night.webp" alt="" id="sceneNight"></picture>
+      <div class="vwrap" id="vwrap"><video id="vDusk" muted loop playsinline autoplay preload="auto"><source src="img/dusk-loop.mp4" type="video/mp4"><source src="img/dusk-loop.webm" type="video/webm"></video><video id="vNight" muted loop playsinline preload="auto"><source src="img/night-loop.mp4" type="video/mp4"><source src="img/night-loop.webm" type="video/webm"></video></div>
+      <img class="cat" id="cat" src="img/cat.webp" alt="坐在門口石階旁的橘色小貓"><canvas class="catcv" id="catCv" width="100" height="80" hidden></canvas>
+      <video id="vCat" muted loop playsinline autoplay preload="auto" style="display:none"><source src="img/cat-stack.mp4" type="video/mp4"><source src="img/cat-stack.webm" type="video/webm"></video>
+      <div class="sun" id="sun"><div class="rays"></div><div class="halo"></div></div>    </div>
+    <div class="dusk" id="dusk"></div><div class="starfield" id="starfield"></div>
+    <div class="ly sky" id="lGlow">
+      <picture class="sglow" id="glow"><source media="(max-width:900px)" srcset="img/scene-glow-s.webp"><img src="img/scene-glow.webp" alt=""></picture>
+    </div>
+    <div class="flies" id="flies" aria-hidden="true"></div><div class="warmcur" id="warmcur"></div>
+    <div class="title gut" id="title">
+      <div class="eyebrow">WARM NEST GAMES · 台灣獨立遊戲工作室</div>
+      <h1><span>做一些讓人</span><br><span>想慢慢待著的小遊戲</span></h1>
+      <p class="lead">我們是溫暖小窩工作室。我們做的遊戲不趕時間，玩完之後，希望你心裡暖暖的。</p>
+      <div class="btns"><a class="btn" href="#works">看看我們的作品</a><a class="btn ghost" href="#welcome">往下走走</a></div>
+    </div>
+    <div class="caption" id="caption"><p>天色暗了，<br>窗裡的燈亮了起來。</p><small>往前走，推開門</small></div>
+    <div class="doorlight" id="doorlight"></div><div class="creamfill" id="creamFill"></div>
+    <div class="wtitle gut" id="wtitle"><div class="eyebrow">WELCOME HOME</div><h2>歡迎回家。</h2></div>
+    <div class="hint" id="hint">往下捲動<span></span></div>
+  </div>
+</header>
+
+<section class="welcome gut" id="welcome">
+  <div class="wrap">
+    <p class="intro rv">Warm Nest 是一間在台灣的小小獨立遊戲工作室。我們想做的，是忙了一整天之後，打開來能讓你放鬆、微笑，或好好想念一個誰的遊戲。</p>
+    <div class="vals">
+      <div class="val rv"><div class="n">01</div><h3>不催促你</h3><p>不靠付費抽獎留住玩家。讓遊戲本身，值得你慢慢玩。</p></div>
+      <div class="val rv"><div class="n">02</div><h3>在意每個細節</h3><p>光影、毛的質感、角色的一個小表情，我們都一格一格檢查過。</p></div>
+      <div class="val rv"><div class="n">03</div><h3>中文、English、日本語</h3><p>作品會陸續推出三種語言版本，讓更多人一起來玩。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="works gut" id="works">
+  <div class="wrap">
+    <div class="works-head rv"><h2>我們的作品</h2><p>四款作品，各自在不同的階段長大。點進去，看看它們的故事。</p></div>
+
+    <a class="work rv" href="spinopolis/" style="--c1:#4E8A5A;--c2:#8DC28B">
+      <div class="w-art"><div class="ph" data-p="0.1">旋轉小鎮</div><img data-cover="spinopolis/assets/cover.webp" data-p="0.1" alt="旋轉小鎮遊戲畫面" hidden></div>
+      <div class="w-body"><span class="tag">即將登上 App Store</span><h3>旋轉小鎮</h3><div class="en">Spinopolis</div><p>轉動拉霸、拿到方塊，在海上小島拼出一座有燈光、有渡輪、有居民的溫暖小鎮。</p><span class="more">看作品介紹 <b>→</b></span></div>
+    </a>
+
+    <a class="work rv" href="memorial/" style="--c1:#B8714F;--c2:#E3B08C">
+      <div class="w-art cream"><div class="ph" data-p="0.1" hidden>追思館</div><img class="contain" src="img/suits.jpg" data-cover="memorial/assets/cover.webp" data-p="0.05" alt="穿著毛茸茸恐龍裝和小熊裝的吉娃娃"></div>
+      <div class="w-body"><span class="tag">開發中 · 網頁版先推出</span><h3>毛孩追思館</h3><div class="en">Pet Memorial</div><p>為離開的毛孩留一個房間。把牠的樣子捏回來，丟球、摸摸頭、換上可愛的衣服，再陪牠玩一會兒。</p><span class="more">看作品介紹 <b>→</b></span></div>
+    </a>
+
+    <a class="work rv" href="bagholder/" style="--c1:#4A4177;--c2:#8576C4">
+      <div class="w-art"><div class="ph" data-p="0.1">扛單人生</div><img data-cover="bagholder/assets/cover.webp" data-p="0.1" alt="扛單人生遊戲畫面" hidden></div>
+      <div class="w-body"><span class="tag">Steam 搶先體驗準備中</span><h3>扛單人生</h3><div class="en">BAGHOLDER</div><p>從小套房裡的一台電腦開始，在起起落落的市場裡顧好生活和心態，走出屬於你的人生結局。</p><span class="more">看作品介紹 <b>→</b></span></div>
+    </a>
+
+    <a class="work rv" href="worry-office/" style="--c1:#A65955;--c2:#E3A190">
+      <div class="w-art"><div class="ph" data-p="0.1">煩惱<br>傾訴所</div><img data-cover="worry-office/assets/cover.webp" data-p="0.1" alt="煩惱傾訴所遊戲畫面" hidden></div>
+      <div class="w-body"><span class="tag">開發中</span><h3>煩惱傾訴所</h3><div class="en">&nbsp;</div><p>巷子裡有一間小小的傾訴所。聽客人說煩惱，走進他的故事，陪他找回真正想要的答案。</p><span class="more">看作品介紹 <b>→</b></span></div>
+    </a>
+  </div>
+</section>
+
+<section class="studio" id="studio">
+  <div class="stage">
+    <div class="bg" id="studioBg"><picture><source media="(max-width:900px)" srcset="img/studio-s.webp"><img src="img/studio.webp" alt="夜晚的小工作室，桌上的檯燈亮著" loading="lazy"></picture><video id="vStudio" muted loop playsinline preload="metadata"><source src="img/studio-loop.mp4" type="video/mp4"><source src="img/studio-loop.webm" type="video/webm"></video></div>
+    <div class="dark" id="studioDark"></div>
+    <div class="side"></div>
+    <div class="studio-txt gut" id="studioTxt">
+      <div class="eyebrow">ABOUT US · 關於我們</div>
+      <h2><span>一盞檯燈，</span><br><span>和很多個安靜的夜晚。</span></h2>
+      <p>我們的遊戲都在這樣的小房間裡慢慢長大。一杯熱茶、一張畫到一半的草稿，改了又改，直到它讓我們自己也想多待一會兒，才放心交到你手上。</p>
+    </div>
+  </div>
+</section>
+
+<section class="home" id="home">
+  <div class="stage" id="homeStage">
+    <div class="pic"><picture><source media="(max-width:900px)" srcset="img/scene-night-off-s.webp"><img src="img/scene-night-off.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-width:900px)" srcset="img/scene-night-s.webp"><img class="on" id="nightOn" src="img/scene-night.webp" alt="月光下的山坡小屋，窗戶亮著暖黃色的燈"></picture><video id="vHome" muted loop playsinline preload="metadata"><source src="img/night-loop.mp4" type="video/mp4"><source src="img/night-loop.webm" type="video/webm"></video></div>
+    <div class="stars" id="homeStars" aria-hidden="true"></div>
+    <div class="shade"></div>
+    <div class="lantern" id="lantern"></div>
+    <div class="home-txt gut" id="homeTxt">
+      <h2><span>燈一直亮著，</span><br><span>歡迎隨時回來。</span></h2>
+      <p>新作品和更新消息會在這裡公布。聯絡信箱即將公開。</p>
+      <div class="btns"><a class="btn" href="#works">再看一次作品</a></div>
+    </div>
+  </div>
+</section>
+<footer class="gut"><div class="wrap row"><span>© 2026 Warm Nest Games · warmnestgames.com</span><a href="#top">回到最上面 ↑</a></div></footer>
+
+<script>
+(function(){
+  var doc=document.documentElement;doc.classList.add('js');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  function $(id){return document.getElementById(id)}
+  function clamp(v,a,b){return Math.min(Math.max(v,a),b)}
+  function seg(p,a,b){return clamp((p-a)/(b-a),0,1)}
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  function sprinkle(box,n,fn){for(var i=0;i<n;i++){var e=document.createElement('i');fn(e,i);box.appendChild(e)}}
+  sprinkle($('flies'),18,function(e){e.style.left=(4+Math.random()*92)+'%';e.style.top=(48+Math.random()*44)+'%';e.style.setProperty('--x',(Math.random()*90-45)+'px');e.style.setProperty('--y',(-20-Math.random()*70)+'px');e.style.setProperty('--d',(4+Math.random()*6)+'s');e.style.animationDelay=(-Math.random()*8)+'s'});
+  sprinkle($('starfield'),70,function(e){e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.setProperty('--d',(2+Math.random()*3)+'s');e.style.animationDelay=(-Math.random()*4)+'s';e.style.opacity=.4+Math.random()*.6});
+  sprinkle($('homeStars'),40,function(e){e.style.left=Math.random()*100+'%';e.style.top=Math.random()*40+'%';e.style.setProperty('--d',(2+Math.random()*3)+'s');e.style.animationDelay=(-Math.random()*4)+'s'});
+
+  // 作品封面：各作品資料夾放了 assets/cover.webp 就自動換上
+  document.querySelectorAll('img[data-cover]').forEach(function(img){var t=new Image();t.onload=function(){img.src=t.src;img.classList.remove('contain');img.hidden=false;img.parentNode.classList.remove('cream');var ph=img.parentNode.querySelector('.ph');if(ph)ph.hidden=true};t.src=img.getAttribute('data-cover')});
+
+  // 進場
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.18});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+
+  // 作品卡：游標像一盞燈
+  document.querySelectorAll('.work').forEach(function(c){
+    c.addEventListener('pointermove',function(ev){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px');c.style.setProperty('--lit',1)});
+    c.addEventListener('pointerleave',function(){c.style.setProperty('--lit',0)});
+  });
+
+  var nav=$('nav'),hero=document.querySelector('.hero'),stage=$('heroStage');
+  var catCv=$('catCv'),vCat=$('vCat'),vwrap=$('vwrap'),vDusk=$('vDusk'),vNight=$('vNight'),catEl=$('cat'),vStudio=$('vStudio'),vHome=$('vHome'),sceneNight=$('sceneNight'),lSky=$('lSky'),lGlow=$('lGlow'),glow=$('glow'),sceneImg=$('sceneImg');
+  var title=$('title'),sunEl=$('sun'),warmcur=$('warmcur'),wtitle=$('wtitle'),creamFill=$('creamFill'),cap=$('caption'),dl=$('doorlight'),hint=$('hint'),dusk=$('dusk'),stf=$('starfield'),flies=$('flies');
+  var studio=document.querySelector('.studio'),sBg=$('studioBg'),sDark=$('studioDark'),sTxt=$('studioTxt');
+  var home=document.querySelector('.home'),nOn=$('nightOn'),hTxt=$('homeTxt'),lan=$('lantern'),homeStage=$('homeStage');
+  var arts=[].slice.call(document.querySelectorAll('.w-art [data-p]'));
+  var door={x:0,y:0},mx=0,my=0,tmx=0,tmy=0;
+  function cover(box,iw,ih,img,fx,fy){var W=box.offsetWidth,Hh=box.offsetHeight,sc=Math.max(W/iw,Hh/ih),dw=iw*sc,dh=ih*sc;var op=getComputedStyle(img).objectPosition.split(' ');return {x:(W-dw)*parseFloat(op[0])/100+dw*fx,y:(Hh-dh)*parseFloat(op[1])/100+dh*fy}}
+  function coverBox(box,iw,ih,img,fx0,fx1){var W=box.offsetWidth,Hh=box.offsetHeight,sc=Math.max(W/iw,Hh/ih),dw=iw*sc,dh=ih*sc;var op=getComputedStyle(img).objectPosition.split(' ');var ox=(W-dw)*parseFloat(op[0])/100,oy=(Hh-dh)*parseFloat(op[1])/100;return {l:ox+dw*fx0,w:dw*(fx1-fx0),t:oy,h:dh}}
+  function place(el,b){el.style.left=b.l+'px';el.style.top=b.t+'px';el.style.width=b.w+'px';el.style.height=b.h+'px'}
+  function measure(){
+    var vb=coverBox(lSky,2576,1105,sceneImg,308/2576,2272/2576);place(vwrap,vb);
+    var cb=coverBox(lSky,2576,1105,sceneImg,0,1);var ch=cb.h*.095;catEl.style.height=ch+'px';catEl.style.left=(cb.l+cb.w*.588)+'px';catEl.style.top=(cb.t+cb.h*.703-ch)+'px';
+    var cx=cb.l+cb.w*.588+ch*.36,cvh=ch*1.02,cvw=cvh*1.25;catCv.style.height=cvh+'px';catCv.style.width=cvw+'px';catCv.style.left=(cx-cvw*.476)+'px';catCv.style.top=(cb.t+cb.h*.705-cvh)+'px';
+    // 跟背景影片一樣的清晰度：背景是 1280px 寬的影片放大到 vb.w
+    var dens=Math.min(1280/vb.w,1)*(window.devicePixelRatio||1);catCv.height=Math.max(24,Math.round(cvh*dens));catCv.width=Math.round(catCv.height*1.25);
+    var hp=document.querySelector('.home .pic');var hb=coverBox(hp,2576,1105,nOn,308/2576,2272/2576);place(vHome,hb);
+    // 門口（圖上約 62.7%,61.5%）＝鏡頭推進的中心
+    var d=cover(lSky,2576,1105,sceneImg,.627,.615);
+    door.x=d.x+lSky.offsetLeft;door.y=d.y+lSky.offsetTop;
+    lSky.style.transformOrigin=d.x+'px '+d.y+'px';lGlow.style.transformOrigin=lSky.style.transformOrigin;
+    dl.style.setProperty('--dx',door.x+'px');dl.style.setProperty('--dy',door.y+'px');
+    // 天空最亮處（約 30%,47%）放夕陽光暈
+    var s=cover(lSky,2576,1105,sceneImg,.30,.47);sunEl.style.left=s.x+'px';sunEl.style.top=s.y+'px';
+    // 檯燈在工作室圖上的位置（約 61.3%,41.4%）
+    var l=cover(sBg,2400,1350,sBg.querySelector('img'),.613,.414);
+    sDark.style.setProperty('--lx',l.x+'px');sDark.style.setProperty('--ly',(l.y+sBg.offsetTop)+'px');
+  }
+  function prog(el){var r=el.getBoundingClientRect();return clamp(-r.top/(el.offsetHeight-innerHeight),0,1)}
+
+  function frame(){
+    var vh=innerHeight,y=scrollY;
+    mx+=(tmx-mx)*.08;my+=(tmy-my)*.08;
+    // ---- 首屏 ----
+    var p=prog(hero);
+    if(reduce)p=0;
+    var z=ease(seg(p,0,.78));
+    var night=seg(p,.12,.55), lights=seg(p,.22,.6), open=seg(p,.58,.9);open=open*open;
+    lSky.style.transform='translate3d('+(mx*-10)+'px,'+(my*-6)+'px,0) scale('+(1.02+z*.6)+')';lGlow.style.transform=lSky.style.transform;
+    dusk.style.opacity=0;
+    sunEl.style.transform='translate3d(0,'+(night*12)+'vh,0)';sunEl.style.opacity=(1-night).toFixed(3);
+    stf.style.opacity=seg(p,.3,.6).toFixed(3);
+    sceneNight.style.opacity=night.toFixed(3);vNight.style.opacity=night.toFixed(3);vDusk.style.opacity=(1-night).toFixed(3);
+    catEl.style.filter='brightness('+(1-night*.5).toFixed(3)+') saturate('+(1-night*.3).toFixed(3)+')';catCv.style.filter='brightness('+((1-night*.5)*.94).toFixed(3)+') saturate('+((1-night*.3)*.95).toFixed(3)+') contrast(.94) sepia(.1)';
+    var tc=[223+(36-223)*night,189+(55-189)*night,173+(88-173)*night].map(Math.round);stage.style.setProperty('--topc','rgb('+tc+')');
+    glow.style.opacity=(lights*(.6+.12*Math.sin(Date.now()/600))).toFixed(3);
+    flies.style.opacity=(.5+night*.5).toFixed(3);
+    title.style.opacity=(1-seg(p,0,.16)).toFixed(3);
+    title.style.transform='translate3d(0,'+(-seg(p,0,.2)*60)+'px,0)';
+    title.style.visibility=p>.2?'hidden':'visible';
+    hint.style.opacity=(1-seg(p,0,.04)).toFixed(3);
+    var ci=seg(p,.3,.42)*(1-seg(p,.56,.66));
+    cap.style.opacity=ci.toFixed(3);cap.style.transform='translate3d(0,'+((1-seg(p,.3,.42))*24)+'px,0)';
+    var R=Math.hypot(innerWidth,vh)*2.6;
+    creamFill.style.opacity=seg(p,.8,.92).toFixed(3);
+    var wt=seg(p,.86,.97);wtitle.style.opacity=wt.toFixed(3);wtitle.style.transform='translateY(calc(-50% + '+((1-wt)*30)+'px))';
+    dl.style.opacity=open>0?1:0;dl.style.setProperty('--r',(open*R)+'px');
+    // ---- 導覽列顏色 ----
+    var sr=studio.getBoundingClientRect(),hr=home.getBoundingClientRect();
+    var inDark=(sr.top<60&&sr.bottom>60)||(hr.top<60);
+    nav.classList.toggle('dark',inDark);
+    nav.classList.toggle('solid',!inDark&&p>.74);
+    // ---- 作品視差 ----
+    arts.forEach(function(el){var r=el.parentNode.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;var c=(r.top+r.height/2-vh/2)/vh;el.style.transform='translate3d(0,'+(c*-(+el.dataset.p)*100)+'%,0)'});
+    // ---- 工作室：檯燈慢慢亮 ----
+    if(sr.bottom>0&&sr.top<vh){
+      var q=prog(studio);if(reduce)q=1;
+      var lr=ease(seg(q,.05,.6))*Math.max(innerWidth,vh)*(innerWidth<820?1.05:.75);
+      sDark.style.setProperty('--lr',lr+'px');
+      sBg.style.transform='translate3d(0,'+((.5-q)*6)+'vh,0) scale('+(1.08-q*.06)+')';
+      sTxt.style.opacity=seg(q,.12,.35).toFixed(3);sTxt.style.transform='translate3d(0,'+((1-seg(q,.12,.35))*30)+'px,0)';
+    }
+    // ---- 結尾：燈亮起來 ----
+    if(hr.bottom>0&&hr.top<vh){
+      var h=prog(home);if(reduce)h=1;
+      var on=seg(h,.03,.4);
+      // 一閃一閃再穩定亮起
+      var flick=on<1?on*(.75+.25*Math.abs(Math.sin(on*28))):1;
+      nOn.style.opacity=flick.toFixed(3);vHome.style.opacity=on>=1?1:0;
+      hTxt.style.opacity=seg(h,.3,.55).toFixed(3);hTxt.style.transform='translate3d(0,'+((1-seg(h,.3,.55))*36)+'px,0)';
+    }
+    requestAnimationFrame(frame);
+  }
+  if(fine){
+    addEventListener('pointermove',function(e){tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5});
+    stage.addEventListener('pointermove',function(e){warmcur.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)';warmcur.style.opacity=1});
+    stage.addEventListener('pointerleave',function(){warmcur.style.opacity=0});
+    homeStage.addEventListener('pointermove',function(e){var r=homeStage.getBoundingClientRect();lan.style.transform='translate3d('+(e.clientX-r.left)+'px,'+(e.clientY-r.top)+'px,0)';lan.style.opacity=1});
+    homeStage.addEventListener('pointerleave',function(){lan.style.opacity=0});
+  }
+  // 小貓：上半是顏色、下半是透明度的影片；先合成去背，再縮到跟背景相同的解析度
+  (function(){var ctx=catCv.getContext('2d'),off=document.createElement('canvas');off.width=400;off.height=640;var octx=off.getContext('2d',{willReadFrequently:true}),mid=document.createElement('canvas');mid.width=400;mid.height=320;var mctx=mid.getContext('2d'),shown=false;
+    function draw(){if(vCat.readyState>=2&&!vCat.paused){octx.drawImage(vCat,0,0,400,640);var c=octx.getImageData(0,0,400,320),m=octx.getImageData(0,320,400,320),d=c.data,md=m.data;for(var i=3;i<d.length;i+=4)d[i]=md[i-3];mctx.putImageData(c,0,0);ctx.clearRect(0,0,catCv.width,catCv.height);ctx.imageSmoothingQuality='high';ctx.drawImage(mid,0,0,catCv.width,catCv.height);if(!shown){shown=true;catCv.hidden=false;catEl.style.visibility='hidden'}}
+      if(vCat.requestVideoFrameCallback)vCat.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)}
+    if(vCat.requestVideoFrameCallback)vCat.requestVideoFrameCallback(draw);else requestAnimationFrame(draw);
+    var p=vCat.play();if(p&&p.catch)p.catch(function(){});})();
+  var vio=new IntersectionObserver(function(es){es.forEach(function(e){var vs=e.target.querySelectorAll('video');vs.forEach(function(v){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})})},{threshold:0});
+  [stage,studio,homeStage].forEach(function(el){vio.observe(el)});
+  [vDusk,vNight,vStudio,vHome].forEach(function(v){v.addEventListener('loadedmetadata',measure)});
+  addEventListener('resize',measure);
+  addEventListener('load',measure);
+  measure();requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
