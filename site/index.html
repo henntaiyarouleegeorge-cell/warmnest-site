@@ -334,7 +334,7 @@ footer a{color:#fff;text-decoration:none}
     var layers=[];if(o.dusk>0.001)layers.push(['dusk',1]);if(o.dark>0.001)layers.push(['off',o.dusk>0.001?o.dark:1]);if(o.lit>0.001)layers.push(['night',o.lit]);
     var gust=.7+.3*Math.sin(t*.27)*Math.sin(t*.11+1),step=small?6:4,sc=o.s||.5,TA=Math.min(8,11/(6*sc)),GA=Math.min(30,6/sc);
     ctx.globalCompositeOperation='source-over';
-    for(var R=0;R<WR.length;R++){var r=WR[R];
+    for(var R=0;R<WR.length;R++){var r=WR[R];if(r.kind!=='sky')continue;
       if(r.kind==='sky'){for(var L=0;L<layers.length;L++){var im=r.img[layers[L][0]];if(!im)continue;ctx.globalAlpha=layers[L][1];ctx.drawImage(im,r.x+skyDx(0,t),r.y,r.w,r.h)}continue}
       /* 先在離屏畫布上按整數列切條位移，再一次畫回場景：條與條之間沒有半透明接縫 */
       var OW=Math.round(r.w*WS),OH=Math.round(r.h*WS);if(!r.cv){r.cv=document.createElement('canvas');r.cv.width=OW;r.cv.height=OH}
