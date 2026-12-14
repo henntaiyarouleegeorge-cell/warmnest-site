@@ -478,7 +478,7 @@ footer a{color:#fff;text-decoration:none}
     function giveUp(){if(fail)return;fail=true;window.__3D=false;cv.remove();H3=null;[WN.vDusk,WN.vNight].forEach(function(v){try{v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}})}
     // 地形
     var GX=small?120:200,GY=small?52:86;
-    var dimg=new Image();dimg.onerror=giveUp;dimg.onload=function(){
+    var dimg=new Image();dimg.crossOrigin='anonymous';dimg.onerror=giveUp;setTimeout(function(){if(ready!==3)giveUp()},30000);dimg.onload=function(){try{
       var c=document.createElement('canvas');c.width=dimg.width;c.height=dimg.height;var g=c.getContext('2d');g.drawImage(dimg,0,0);var dd=g.getImageData(0,0,c.width,c.height).data,cw=c.width,ch=c.height;
       function dAt(u,v){var x=Math.min(cw-1,Math.max(0,Math.round(u*(cw-1)))),y=Math.min(ch-1,Math.max(0,Math.round(v*(ch-1))));return dd[(y*cw+x)*4]/255}
       var er=new Float32Array(cw*ch),RR=14;for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){var m=255;for(var yy=Math.max(0,y-RR);yy<=Math.min(ch-1,y+RR);yy+=2)for(var xx=Math.max(0,x-RR);xx<=Math.min(cw-1,x+RR);xx+=2){var v=dd[(yy*cw+xx)*4];if(v<m)m=v}er[y*cw+x]=m/255}
@@ -505,7 +505,7 @@ footer a{color:#fff;text-decoration:none}
       terr=new T.Mesh(grid(function(u,v){return px2w(u*IW,v*IH,dAt(u,v))},true),mat);scene.add(terr);
       doorW=px2w(1619,752,dAt(1619/IW,752/IH));
       loadHouse();
-    };dimg.src='img/depth3d.png';
+    }catch(e){window.__3Derr=String(e);giveUp()}};dimg.src='img/depth3d.png';
     function loadHouse(){
       fetch('img/house-geo.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(tx){var bs=atob(tx.trim()),u8=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)u8[q]=bs.charCodeAt(q);var b=u8.buffer;
         var h=new Uint32Array(b,0,2),nv=h[0],nf=h[1],o=8;var geo=new T.BufferGeometry();
