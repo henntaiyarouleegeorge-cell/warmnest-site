@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta charset="utf-8">
 <title>Warm Nest Games</title>
 <meta name="description" content="Warm Nest Games 溫暖小窩工作室：台灣的獨立遊戲工作室，做讓人想慢慢待著的溫暖小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,10 +191,7 @@ footer a{color:#fff;text-decoration:none}
 }
 @media (max-width:480px){.links a:nth-child(2){display:none}.brand{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.flies i,.starfield i,.home .stars i,.hint span{animation:none}}
-</style>
-</head>
-<body>
-
+</style></head><body>
 
 <nav class="gut" id="nav">
   <a class="brand" href="#top" aria-label="Warm Nest Games 首頁"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 20 8l14 12v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#D9774B"/><rect x="16" y="22" width="8" height="13" rx="4" fill="#FBF4EA"/><circle cx="20" cy="17" r="2.4" fill="#FFC979"/></svg>Warm Nest Games</a>
@@ -211,8 +204,8 @@ footer a{color:#fff;text-decoration:none}
       <picture><source media="(max-width:900px)" srcset="img/scene-s.webp"><img src="img/scene.webp" alt="黃昏的山坡上，一間屋頂像鳥巢的小屋，窗戶透出暖光，石板小路通往門口" id="sceneImg" fetchpriority="high"></picture>
       <picture class="nightpic"><source media="(max-width:900px)" srcset="img/scene-night-s.webp"><img src="img/scene-night.webp" alt="" id="sceneNight"></picture>
       <div class="vwrap" id="vwrap"><video id="vDusk" muted loop playsinline autoplay preload="auto"><source src="img/dusk-loop.mp4" type="video/mp4"><source src="img/dusk-loop.webm" type="video/webm"></video><video id="vNight" muted loop playsinline preload="auto"><source src="img/night-loop.mp4" type="video/mp4"><source src="img/night-loop.webm" type="video/webm"></video></div>
-      <img class="cat" id="cat" src="img/cat.webp" alt="坐在門口石階旁的橘色小貓"><canvas class="catcv" id="catCv" width="100" height="80" hidden></canvas>
-      <video id="vCat" muted loop playsinline autoplay preload="auto" style="display:none"><source src="img/cat-stack.mp4" type="video/mp4"><source src="img/cat-stack.webm" type="video/webm"></video>
+      <img class="cat" id="cat" alt="" hidden><canvas class="catcv" id="catCv" width="100" height="80" hidden></canvas>
+      <video id="vCat" muted playsinline preload="none" style="display:none"></video>
       <div class="sun" id="sun"><div class="rays"></div><div class="halo"></div></div>    </div>
     <div class="dusk" id="dusk"></div><div class="starfield" id="starfield"></div>
     <div class="ly sky" id="lGlow">
@@ -353,6 +346,7 @@ footer a{color:#fff;text-decoration:none}
     var l=cover(sBg,2400,1350,sBg.querySelector('img'),.613,.414);
     sDark.style.setProperty('--lx',l.x+'px');sDark.style.setProperty('--ly',(l.y+sBg.offsetTop)+'px');
   }
+  window.__WN={coverBox:coverBox,lSky:lSky,lGlow:lGlow,sceneImg:sceneImg,catCv:catCv,catEl:catEl,vDusk:vDusk,vNight:vNight,vHome:vHome,nOn:nOn,stage:stage,homeStage:homeStage,sunEl:sunEl};
   function prog(el){var r=el.getBoundingClientRect();return clamp(-r.top/(el.offsetHeight-innerHeight),0,1)}
 
   function frame(){
@@ -371,6 +365,7 @@ footer a{color:#fff;text-decoration:none}
     catEl.style.filter='brightness('+(1-night*.5).toFixed(3)+') saturate('+(1-night*.3).toFixed(3)+')';catCv.style.filter='brightness('+((1-night*.5)*.94).toFixed(3)+') saturate('+((1-night*.3)*.95).toFixed(3)+') contrast(.94) sepia(.1)';
     var tc=[223+(36-223)*night,189+(55-189)*night,173+(88-173)*night].map(Math.round);stage.style.setProperty('--topc','rgb('+tc+')');
     glow.style.opacity=(lights*(.6+.12*Math.sin(Date.now()/600))).toFixed(3);
+    var H=window.__H||(window.__H={});H.p=p;H.z=z;H.night=night;H.glow=+glow.style.opacity;H.mx=mx;H.my=my;H.door=door;
     flies.style.opacity=(.5+night*.5).toFixed(3);
     title.style.opacity=(1-seg(p,0,.16)).toFixed(3);
     title.style.transform='translate3d(0,'+(-seg(p,0,.2)*60)+'px,0)';
@@ -404,6 +399,7 @@ footer a{color:#fff;text-decoration:none}
       // 一閃一閃再穩定亮起
       var flick=on<1?on*(.75+.25*Math.abs(Math.sin(on*28))):1;
       nOn.style.opacity=flick.toFixed(3);vHome.style.opacity=on>=1?1:0;
+      var H2=window.__H||(window.__H={});H2.homeOn=flick;H2.homeVid=on>=1?1:0;H2.homeP=h;
       hTxt.style.opacity=seg(h,.3,.55).toFixed(3);hTxt.style.transform='translate3d(0,'+((1-seg(h,.3,.55))*36)+'px,0)';
     }
     requestAnimationFrame(frame);
@@ -429,6 +425,122 @@ footer a{color:#fff;text-decoration:none}
   measure();requestAnimationFrame(frame);
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script>
+/* 2.5D 立體視差：用深度圖把水彩畫分層（天空／遠山／山坡／小屋／前景），推鏡頭與滑鼠、手機傾斜時各層位移不同。
+   WebGL 或 Three.js 不可用時，維持原本的平面版本。 */
+(function(){
+  var WN=window.__WN;if(!WN||!window.THREE)return;
+  var T=THREE,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var test=document.createElement('canvas');var gl=test.getContext('webgl')||test.getContext('experimental-webgl');if(!gl)return;
+  var small=innerWidth<=900,suf=small?'-s':'';
+  var IW=2576,IH=1105,VX0=308/IW,VW=1964/IW;
+  var loader=new T.TextureLoader();
+  function tex(url){var t=loader.load(url);t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t}
+  function vtex(v){var t=new T.VideoTexture(v);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t}
+  var tDepth=tex('img/scene-depth.webp');
+  var tilt={x:0,y:0},gyro=null,lastPtr=0;
+  // ---------- 共用：深度位移的取樣 ----------
+  var COMMON=[
+  'uniform vec2 uRes;uniform vec4 uRect;uniform vec2 uDoor;uniform float uZ;uniform float uBase;uniform vec2 uK;uniform vec2 uTilt;uniform float uAmp;uniform float uDpr;uniform sampler2D tDepth;',
+  'float depthAt(vec2 q){vec2 iu=clamp((q-uRect.xy)/uRect.zw,0.,1.);return texture2D(tDepth,vec2(iu.x,1.-iu.y)).r;}',
+  'vec2 srcPx(vec2 p){float d=.45;vec2 q=p;for(int i=0;i<4;i++){float s=uBase+uZ*(uK.x+uK.y*d);vec2 t=uTilt*(d-.3)*uAmp;q=uDoor+(p-uDoor-t)/s;d=depthAt(q);}return q;}',
+  'vec3 screenB(vec3 a,vec3 b){return 1.-(1.-a)*(1.-b);}',
+  'vec2 fragPx(){return vec2(gl_FragCoord.x/uDpr,uRes.y-gl_FragCoord.y/uDpr);}'
+  ].join('\n');
+  var VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  function makeRenderer(host,before){
+    var r;try{r=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'})}catch(e){return null}
+    var c=r.domElement;c.className='gl3d';c.setAttribute('aria-hidden','true');
+    c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
+    host.insertBefore(c,before);return r;
+  }
+  // ---------- 首屏 ----------
+  var stage=WN.stage,lSky=WN.lSky;
+  var hr=makeRenderer(stage,WN.lGlow.nextSibling);if(!hr)return;
+  var catStatic=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);var catCanvasTex=new T.CanvasTexture(WN.catCv);catCanvasTex.minFilter=T.LinearFilter;catCanvasTex.generateMipmaps=false;
+  var HU={uRes:{value:new T.Vector2()},uRect:{value:new T.Vector4()},uDoor:{value:new T.Vector2()},uZ:{value:0},uBase:{value:1.035},uK:{value:new T.Vector2(.42,.36)},uTilt:{value:new T.Vector2()},uAmp:{value:20},uDpr:{value:1},tDepth:{value:tDepth},
+    tDusk:{value:tex('img/scene'+suf+'.webp')},tNight:{value:tex('img/scene-night'+suf+'.webp')},tGlow:{value:tex('img/scene-glow'+suf+'.webp')},
+    tVD:{value:vtex(WN.vDusk)},tVN:{value:vtex(WN.vNight)},uVD:{value:0},uVN:{value:0},uNight:{value:0},uGlow:{value:0},uTopc:{value:new T.Vector3(223/255,189/255,173/255)},
+    tCat:{value:catStatic},uCatRect:{value:new T.Vector4()},uCatVid:{value:0},uTime:{value:0},uSun:{value:1}};
+  var HF=COMMON+'\n'+[
+  'uniform sampler2D tDusk;uniform sampler2D tNight;uniform sampler2D tGlow;uniform sampler2D tVD;uniform sampler2D tVN;uniform sampler2D tCat;',
+  'uniform float uVD;uniform float uVN;uniform float uNight;uniform float uGlow;uniform vec3 uTopc;uniform vec4 uCatRect;uniform float uCatVid;uniform float uTime;uniform float uSun;',
+  'vec3 catFilter(vec3 c){float b=(1.-uNight*.5)*(uCatVid>.5?.94:1.);float s=(1.-uNight*.3)*(uCatVid>.5?.95:1.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,s);',
+  ' if(uCatVid>.5){c=(c-.5)*.94+.5;vec3 sp=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131)));c=mix(c,sp,.1);}return clamp(c*b,0.,1.);}',
+  'void main(){vec2 p=fragPx();vec2 q=srcPx(p);vec2 iu=(q-uRect.xy)/uRect.zw;vec2 tu=vec2(clamp(iu.x,0.,1.),1.-clamp(iu.y,0.,1.));',
+  ' vec3 du=texture2D(tDusk,tu).rgb;vec3 ni=texture2D(tNight,tu).rgb;float vu=(iu.x-'+VX0.toFixed(6)+')/'+VW.toFixed(6)+';float wv=smoothstep(0.,.07,vu)*(1.-smoothstep(.93,1.,vu));',
+  ' if(uVD>.5)du=mix(du,texture2D(tVD,vec2(clamp(vu,0.,1.),tu.y)).rgb,wv);if(uVN>.5)ni=mix(ni,texture2D(tVN,vec2(clamp(vu,0.,1.),tu.y)).rgb,wv);',
+  ' vec3 col=mix(du,ni,uNight);',
+  ' vec2 cu=(iu-uCatRect.xy)/uCatRect.zw;if(uCatVid<.5){float br=1.+.014*(1.+sin(uTime*1.745));cu.y=1.-(1.-cu.y)/br;cu.x=.5+(cu.x-.5)/(1.+.006*(1.+sin(uTime*1.745)));}',
+  ' vec4 g=texture2D(tGlow,tu);col=screenB(col,g.rgb*g.a*uGlow);',
+  ' vec2 sp=(vec2(.30,.47)*uRect.zw+uRect.xy);float dd=length(q-sp)/(.36*max(uRes.x,uRes.y));col=screenB(col,vec3(1.,.925,.745)*.6*uSun*exp(-dd*dd*7.));',
+  ' if(iu.y<.18)col=mix(uTopc,col,smoothstep(0.,.18,iu.y));',
+  ' gl_FragColor=vec4(col,1.);}'].join('\n');
+  var hmat=new T.ShaderMaterial({uniforms:HU,vertexShader:VERT,fragmentShader:HF,depthTest:false,depthWrite:false});
+  var hscene=new T.Scene(),cam=new T.Camera();hscene.add(new T.Mesh(new T.PlaneBufferGeometry(2,2),hmat));
+  // ---------- 結尾夜景 ----------
+  var homeStage=WN.homeStage,pic=homeStage.querySelector('.pic');
+  var orr=makeRenderer(homeStage,pic.nextSibling);
+  var OU=null,omat,oscene;
+  if(orr){
+    OU={uRes:{value:new T.Vector2()},uRect:{value:new T.Vector4()},uDoor:{value:new T.Vector2()},uZ:{value:0},uBase:{value:1.03},uK:{value:new T.Vector2(.02,.05)},uTilt:{value:new T.Vector2()},uAmp:{value:18},uDpr:{value:1},tDepth:{value:tDepth},
+      tOff:{value:tex('img/scene-night-off'+suf+'.webp')},tOn:{value:HU.tNight.value},tV:{value:vtex(WN.vHome)},uV:{value:0},uOn:{value:0},uVid:{value:0},uTopc:{value:new T.Vector3(36/255,55/255,90/255)}};
+    var OF=COMMON+'\n'+['uniform sampler2D tOff;uniform sampler2D tOn;uniform sampler2D tV;uniform float uV;uniform float uOn;uniform float uVid;uniform vec3 uTopc;',
+    'void main(){vec2 p=fragPx();vec2 q=srcPx(p);vec2 iu=(q-uRect.xy)/uRect.zw;vec2 tu=vec2(clamp(iu.x,0.,1.),1.-clamp(iu.y,0.,1.));',
+    ' vec3 off=texture2D(tOff,tu).rgb;vec3 on=texture2D(tOn,tu).rgb;float vu=(iu.x-'+VX0.toFixed(6)+')/'+VW.toFixed(6)+';float wv=smoothstep(0.,.07,vu)*(1.-smoothstep(.93,1.,vu));',
+    ' if(uV>.5&&uVid>.5)on=mix(on,texture2D(tV,vec2(clamp(vu,0.,1.),tu.y)).rgb,wv);vec3 col=mix(off,on,uOn);',
+    ' if(iu.y<.18)col=mix(uTopc,col,smoothstep(0.,.18,iu.y));gl_FragColor=vec4(col,1.);}'].join('\n');
+    omat=new T.ShaderMaterial({uniforms:OU,vertexShader:VERT,fragmentShader:OF,depthTest:false,depthWrite:false});
+    oscene=new T.Scene();oscene.add(new T.Mesh(new T.PlaneBufferGeometry(2,2),omat));
+  }
+  // 平面版改為隱藏（影片與小貓畫布仍在背後播放，當作貼圖來源）
+  lSky.style.visibility='hidden';WN.lGlow.style.visibility='hidden';if(orr)pic.style.visibility='hidden';
+  var dprCap=small?1.5:1.75;
+  function size(r,host,U){var w=host.clientWidth,h=host.clientHeight,d=Math.min(devicePixelRatio||1,dprCap);r.setPixelRatio(d);r.setSize(w,h,false);U.uRes.value.set(w,h);U.uDpr.value=d}
+  function measure(){
+    size(hr,stage,HU);
+    var b=WN.coverBox(lSky,IW,IH,WN.sceneImg,0,1);var rx=b.l+lSky.offsetLeft,ry=b.t+lSky.offsetTop;
+    HU.uRect.value.set(rx,ry,b.w,b.h);HU.uDoor.value.set(rx+b.w*.627,ry+b.h*.615);HU.uAmp.value=Math.max(12,b.w*.014);
+    if(orr){size(orr,homeStage,OU);var pb=WN.coverBox(pic,IW,IH,WN.nOn,0,1);var px=pb.l+pic.offsetLeft,py=pb.t+pic.offsetTop;OU.uRect.value.set(px,py,pb.w,pb.h);OU.uDoor.value.set(px+pb.w*.627,py+pb.h*.615);OU.uAmp.value=Math.max(12,pb.w*.014);}
+  }
+  // 小貓：影片版（低解析度畫布）就緒後換上，否則用靜態水彩貓
+  function catRect(vid){return vid?[1488.8/IW,671.9/IH,133.9/IW,107.1/IH]:[1514.7/IW,671.8/IH,73.9/IW,105/IH]}
+  // 傾斜：手機陀螺儀（iOS 需點一下按鈕授權），電腦用滑鼠
+  function onOri(e){if(e.gamma==null)return;if(!gyro)gyro={g:e.gamma,b:e.beta};tilt.x=Math.max(-1,Math.min(1,(e.gamma-gyro.g)/18));tilt.y=Math.max(-1,Math.min(1,(e.beta-gyro.b)/18));lastPtr=performance.now()}
+  var DOE=window.DeviceOrientationEvent;
+  if(DOE&&typeof DOE.requestPermission==='function'&&matchMedia('(pointer:coarse)').matches){
+    var btn=document.createElement('button');btn.type='button';btn.className='tiltbtn';btn.textContent='傾斜手機看立體畫面';
+    btn.style.cssText='position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:5;font:600 12px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#fff;background:rgba(40,28,20,.32);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:auto';
+    btn.addEventListener('click',function(){DOE.requestPermission().then(function(s){if(s==='granted')addEventListener('deviceorientation',onOri)}).catch(function(){});btn.remove()});
+    stage.appendChild(btn);
+  } else addEventListener('deviceorientation',onOri);
+  addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){lastPtr=performance.now();tilt.x=(e.clientX/innerWidth-.5)*2;tilt.y=(e.clientY/innerHeight-.5)*2}},{passive:true});
+  var st={x:0,y:0},t0=performance.now();
+  function inView(el){var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
+  function loop(now){
+    var H=window.__H||{},t=(now-t0)/1000;
+    var idle=(now-lastPtr>2500)&&!reduce;var ix=idle?Math.sin(t*.32)*.45:0,iy=idle?Math.cos(t*.23)*.25:0;
+    st.x+=((tilt.x+ix)-st.x)*.06;st.y+=((tilt.y+iy)-st.y)*.06;
+    if(inView(stage)){
+      HU.uZ.value=H.z||0;HU.uNight.value=H.night||0;HU.uGlow.value=H.glow||0;HU.uSun.value=1-(H.night||0);HU.uTime.value=t;HU.uTilt.value.set(-st.x,-st.y*.6);
+      var n=H.night||0;HU.uTopc.value.set((223+(36-223)*n)/255,(189+(55-189)*n)/255,(173+(88-173)*n)/255);
+      HU.uVD.value=WN.vDusk.readyState>=2?1:0;HU.uVN.value=WN.vNight.readyState>=2?1:0;
+      var vid=!WN.catCv.hidden;if(vid){HU.tCat.value=catCanvasTex;catCanvasTex.needsUpdate=true}else HU.tCat.value=catStatic;
+      if(HU.uCatVid.value!==(vid?1:0)||!HU.uCatRect.value.z){var cr=catRect(vid);HU.uCatRect.value.set(cr[0],cr[1],cr[2],cr[3]);HU.uCatVid.value=vid?1:0}
+      hr.render(hscene,cam);
+    }
+    if(orr&&inView(homeStage)){
+      OU.uOn.value=H.homeOn||0;OU.uVid.value=H.homeVid||0;OU.uV.value=WN.vHome.readyState>=2?1:0;OU.uZ.value=H.homeP||0;OU.uTilt.value.set(-st.x,-st.y*.6);
+      orr.render(oscene,cam);
+    }
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize',measure);measure();
+  [WN.vDusk,WN.vNight,WN.vHome].forEach(function(v){v.addEventListener('loadedmetadata',measure)});
+  addEventListener('load',measure);
+  requestAnimationFrame(loop);
+})();
+</script>
 
-</body>
-</html>
+</body></html>
