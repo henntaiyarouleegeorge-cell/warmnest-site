@@ -203,7 +203,7 @@ footer a{color:#fff;text-decoration:none}
     <div class="ly sky" id="lSky">
       <picture><source media="(max-width:900px)" srcset="img/scene-s.webp"><img src="img/scene.webp" alt="黃昏的山坡上，一間屋頂像鳥巢的小屋，窗戶透出暖光，石板小路通往門口" id="sceneImg" fetchpriority="high"></picture>
       <picture class="nightpic"><source media="(max-width:900px)" srcset="img/scene-night-s.webp"><img src="img/scene-night.webp" alt="" id="sceneNight"></picture>
-      <div class="vwrap" id="vwrap"><video id="vDusk" muted loop playsinline autoplay preload="auto"><source src="img/dusk-loop.mp4" type="video/mp4"><source src="img/dusk-loop.webm" type="video/webm"></video><video id="vNight" muted loop playsinline preload="auto"><source src="img/night-loop.mp4" type="video/mp4"><source src="img/night-loop.webm" type="video/webm"></video></div>
+      <div class="vwrap" id="vwrap"><video id="vDusk" muted loop playsinline preload="none"><source src="img/dusk-loop.mp4" type="video/mp4"><source src="img/dusk-loop.webm" type="video/webm"></video><video id="vNight" muted loop playsinline preload="none"><source src="img/night-loop.mp4" type="video/mp4"><source src="img/night-loop.webm" type="video/webm"></video></div>
       <img class="cat" id="cat" alt="" hidden><canvas class="catcv" id="catCv" width="100" height="80" hidden></canvas>
       <video id="vCat" muted playsinline preload="none" style="display:none"></video>
       <div class="sun" id="sun"><div class="rays"></div><div class="halo"></div></div>    </div>
@@ -417,7 +417,7 @@ footer a{color:#fff;text-decoration:none}
       if(vCat.requestVideoFrameCallback)vCat.requestVideoFrameCallback(draw);else requestAnimationFrame(draw)}
     if(vCat.requestVideoFrameCallback)vCat.requestVideoFrameCallback(draw);else requestAnimationFrame(draw);
     var p=vCat.play();if(p&&p.catch)p.catch(function(){});})();
-  var vio=new IntersectionObserver(function(es){es.forEach(function(e){var vs=e.target.querySelectorAll('video');vs.forEach(function(v){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})})},{threshold:0});
+  var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.target===stage&&window.__3D)return;var vs=e.target.querySelectorAll('video');vs.forEach(function(v){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})})},{threshold:0});
   [stage,studio,homeStage].forEach(function(el){vio.observe(el)});
   [vDusk,vNight,vStudio,vHome].forEach(function(v){v.addEventListener('loadedmetadata',measure)});
   addEventListener('resize',measure);
@@ -455,37 +455,176 @@ footer a{color:#fff;text-decoration:none}
     c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
     host.insertBefore(c,before);return r;
   }
-  // ---------- 首屏 ----------
-  var stage=WN.stage,lSky=WN.lSky;
-  var hr=makeRenderer(stage,WN.lGlow.nextSibling);if(!hr)return;
-  var catStatic=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);var catCanvasTex=new T.CanvasTexture(WN.catCv);catCanvasTex.minFilter=T.LinearFilter;catCanvasTex.generateMipmaps=false;
-  var HU={uRes:{value:new T.Vector2()},uRect:{value:new T.Vector4()},uDoor:{value:new T.Vector2()},uZ:{value:0},uBase:{value:1.035},uK:{value:new T.Vector2(.42,.36)},uTilt:{value:new T.Vector2()},uAmp:{value:20},uDpr:{value:1},tDepth:{value:tDepth},
-    tDusk:{value:tex('img/scene'+suf+'.webp')},tNight:{value:tex('img/scene-night'+suf+'.webp')},tGlow:{value:tex('img/scene-glow'+suf+'.webp')},
-    tVD:{value:vtex(WN.vDusk)},tVN:{value:vtex(WN.vNight)},uVD:{value:0},uVN:{value:0},uNight:{value:0},uGlow:{value:0},uTopc:{value:new T.Vector3(223/255,189/255,173/255)},
-    tCat:{value:catStatic},uCatRect:{value:new T.Vector4()},uCatVid:{value:0},uTime:{value:0},uSun:{value:1}};
-  var HF=COMMON+'\n'+[
-  'uniform sampler2D tDusk;uniform sampler2D tNight;uniform sampler2D tGlow;uniform sampler2D tVD;uniform sampler2D tVN;uniform sampler2D tCat;',
-  'uniform float uVD;uniform float uVN;uniform float uNight;uniform float uGlow;uniform vec3 uTopc;uniform vec4 uCatRect;uniform float uCatVid;uniform float uTime;uniform float uSun;',
-  'vec3 catFilter(vec3 c){float b=(1.-uNight*.5)*(uCatVid>.5?.94:1.);float s=(1.-uNight*.3)*(uCatVid>.5?.95:1.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,s);',
-  ' if(uCatVid>.5){c=(c-.5)*.94+.5;vec3 sp=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131)));c=mix(c,sp,.1);}return clamp(c*b,0.,1.);}',
-  'void main(){vec2 p=fragPx();vec2 q=srcPx(p);vec2 iu=(q-uRect.xy)/uRect.zw;vec2 tu=vec2(clamp(iu.x,0.,1.),1.-clamp(iu.y,0.,1.));',
-  ' vec3 du=texture2D(tDusk,tu).rgb;vec3 ni=texture2D(tNight,tu).rgb;float vu=(iu.x-'+VX0.toFixed(6)+')/'+VW.toFixed(6)+';float wv=smoothstep(0.,.07,vu)*(1.-smoothstep(.93,1.,vu));',
-  ' if(uVD>.5)du=mix(du,texture2D(tVD,vec2(clamp(vu,0.,1.),tu.y)).rgb,wv);if(uVN>.5)ni=mix(ni,texture2D(tVN,vec2(clamp(vu,0.,1.),tu.y)).rgb,wv);',
-  ' vec3 col=mix(du,ni,uNight);',
-  ' vec2 cu=(iu-uCatRect.xy)/uCatRect.zw;if(uCatVid<.5){float br=1.+.014*(1.+sin(uTime*1.745));cu.y=1.-(1.-cu.y)/br;cu.x=.5+(cu.x-.5)/(1.+.006*(1.+sin(uTime*1.745)));}',
-  ' vec4 g=texture2D(tGlow,tu);col=screenB(col,g.rgb*g.a*uGlow);',
-  ' vec2 sp=(vec2(.30,.47)*uRect.zw+uRect.xy);float dd=length(q-sp)/(.36*max(uRes.x,uRes.y));col=screenB(col,vec3(1.,.925,.745)*.6*uSun*exp(-dd*dd*7.));',
-  ' if(iu.y<.18)col=mix(uTopc,col,smoothstep(0.,.18,iu.y));',
-  ' gl_FragColor=vec4(col,1.);}'].join('\n');
-  var hmat=new T.ShaderMaterial({uniforms:HU,vertexShader:VERT,fragmentShader:HF,depthTest:false,depthWrite:false});
-  var hscene=new T.Scene(),cam=new T.Camera();hscene.add(new T.Mesh(new T.PlaneBufferGeometry(2,2),hmat));
+  // ---------- 首屏：真 3D 小屋 + 水彩背景地形 ----------
+  // 背景水彩畫依深度圖做成立體地形；小屋是 3D 模型；燈光（夕陽、窗光、壁燈、游標提燈、螢火蟲）真的照在地形與小屋上。
+  var stage=WN.stage,lSky=WN.lSky,H3=null;
+  (function(){
+    var hr;try{hr=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return}
+    window.__3D=true;
+    var cv=hr.domElement;cv.className='gl3d';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .6s';
+    stage.insertBefore(cv,WN.lGlow.nextSibling);
+    var VF=35,tV=Math.tan(VF/2*Math.PI/180),tH=tV*IW/IH;
+    function dist(d){return 1/(1/150+d*.358)}
+    function px2w(px,py,d){var D=dist(d),x=(px/IW)*2-1,y=1-(py/IH)*2;return new T.Vector3(x*tH*D,y*tV*D,-D)}
+    var scene=new T.Scene(),cam=new T.PerspectiveCamera(VF,IW/IH,.05,400);
+    var tDuskP=tex('img/plate-dusk'+suf+'.webp'),tNightP=tex('img/plate-night'+suf+'.webp');
+    var NL=6,lights=[];for(var i=0;i<NL;i++){var pl=new T.PointLight(0xffb060,0,1.5,2);scene.add(pl);lights.push(pl)}
+    var hemi=new T.HemisphereLight(0xfff1e0,0x6b6a40,.9);scene.add(hemi);
+    var sun=new T.DirectionalLight(0xffc890,.55);scene.add(sun);scene.add(sun.target);
+    var SUN=new T.Vector3(-2.5,3,1.2);
+    var terr,bgm,doorW,houseG,shadowM,contact,hmat,ready=0,fail=false;
+    var HL={door:new T.Vector3(.03,-.842,.6),winL:new T.Vector3(-.447,-.44,.6),winR:new T.Vector3(.435,-.447,.6),lant:new T.Vector3(-.185,-.32,.68),chim:new T.Vector3(-.563,.85,.16),doorC:new T.Vector3(.03,-.55,.6)},HW={};
+    function giveUp(){if(fail)return;fail=true;window.__3D=false;cv.remove();H3=null;[WN.vDusk,WN.vNight].forEach(function(v){try{v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}})}
+    // 地形
+    var GX=small?120:200,GY=small?52:86;
+    var dimg=new Image();dimg.onerror=giveUp;dimg.onload=function(){
+      var c=document.createElement('canvas');c.width=dimg.width;c.height=dimg.height;var g=c.getContext('2d');g.drawImage(dimg,0,0);var dd=g.getImageData(0,0,c.width,c.height).data,cw=c.width,ch=c.height;
+      function dAt(u,v){var x=Math.min(cw-1,Math.max(0,Math.round(u*(cw-1)))),y=Math.min(ch-1,Math.max(0,Math.round(v*(ch-1))));return dd[(y*cw+x)*4]/255}
+      var er=new Float32Array(cw*ch),RR=14;for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){var m=255;for(var yy=Math.max(0,y-RR);yy<=Math.min(ch-1,y+RR);yy+=2)for(var xx=Math.max(0,x-RR);xx<=Math.min(cw-1,x+RR);xx+=2){var v=dd[(yy*cw+xx)*4];if(v<m)m=v}er[y*cw+x]=m/255}
+      function eAt(u,v){var x=Math.min(cw-1,Math.max(0,Math.round(u*(cw-1)))),y=Math.min(ch-1,Math.max(0,Math.round(v*(ch-1))));return er[y*cw+x]}
+      function grid(fn,stretch){var geo=new T.PlaneGeometry(1,1,GX,GY),pos=geo.attributes.position,uv=geo.attributes.uv;
+        for(var i=0;i<pos.count;i++){var u=uv.getX(i),v=1-uv.getY(i);var w=fn(u,v);pos.setXYZ(i,w.x,w.y,w.z)}geo.computeVertexNormals();
+        var st=new Float32Array(pos.count),cols=GX+1;if(stretch)for(var i=0;i<pos.count;i++){var r=Math.floor(i/cols),q=i%cols,zi=-pos.getZ(i),mm=0;for(var k=0;k<4;k++){var rr=r+[0,0,1,-1][k],qq=q+[1,-1,0,0][k];if(rr<0||rr>GY||qq<0||qq>GX)continue;var zj=-pos.getZ(rr*cols+qq);mm=Math.max(mm,Math.abs(zj-zi)/Math.min(zi,zj))}st[i]=mm}
+        geo.setAttribute('aSt',new T.BufferAttribute(st,1));return geo}
+      var mat=new T.ShaderMaterial({uniforms:{uT:{value:0},tDusk:{value:tDuskP},tNight:{value:tNightP},uNight:{value:0},uLP:{value:[]},uLC:{value:[]},uTop:{value:new T.Color()}},
+        vertexShader:'attribute float aSt;varying float vSt;varying vec2 vUv;varying vec3 vW;varying vec3 vN;void main(){vSt=aSt;vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+        fragmentShader:['uniform float uT;uniform sampler2D tDusk;uniform sampler2D tNight;uniform float uNight;uniform vec4 uLP['+NL+'];uniform vec4 uLC['+NL+'];uniform vec3 uTop;',
+        'varying vec2 vUv;varying vec3 vW;varying vec3 vN;varying float vSt;',
+        'void main(){if(vSt>.35)discard;vec2 uv=vUv;float far=smoothstep(60.,120.,-vW.z);uv+=far*vec2(sin(uT*.11+vUv.y*9.)+sin(uT*.07+vUv.x*5.),cos(uT*.09+vUv.x*7.))*.0016;',
+        ' vec3 du=texture2D(tDusk,uv).rgb;vec3 ni=texture2D(tNight,uv).rgb;',
+        ' float gm=(1.-far)*smoothstep(.02,.1,du.g-max(du.r*.85,du.b))*smoothstep(.62,.2,vUv.y);vec2 wo=vec2(sin(uT*1.6+vUv.x*55.+vUv.y*30.)*.0011+sin(uT*.7+vUv.x*9.)*.0008,0.)*gm;',
+        ' if(gm>0.){du=mix(du,texture2D(tDusk,uv+wo).rgb,gm);ni=mix(ni,texture2D(tNight,uv+wo).rgb,gm);}',
+        ' vec3 col=mix(du,ni,uNight);vec3 N=normalize(vN);vec3 acc=vec3(0.);',
+        ' for(int i=0;i<'+NL+';i++){vec3 L=uLP[i].xyz-vW;float d=length(L);float a=pow(clamp(1.-d/uLP[i].w,0.,1.),2.);float nd=.45+.55*max(dot(N,L/max(d,.001)),0.);acc+=uLC[i].rgb*a*nd;}',
+        ' col+=mix(du,vec3(dot(du,vec3(.33))),.3)*acc;',
+        ' col=mix(col,uTop,smoothstep(.965,1.,vUv.y));gl_FragColor=vec4(col,1.);}'].join('\n')});
+      for(var k=0;k<NL;k++){mat.uniforms.uLP.value.push(new T.Vector4(0,-99,0,1));mat.uniforms.uLC.value.push(new T.Vector4())}
+      bgm=new T.Mesh(grid(function(u,v){return px2w(u*IW,v*IH,eAt(u,v)*.85).multiplyScalar(1.01)},false),mat);bgm.renderOrder=-1;scene.add(bgm);
+      terr=new T.Mesh(grid(function(u,v){return px2w(u*IW,v*IH,dAt(u,v))},true),mat);scene.add(terr);
+      doorW=px2w(1619,752,dAt(1619/IW,752/IH));
+      loadHouse();
+    };dimg.src='img/depth3d.png';
+    function loadHouse(){
+      fetch('img/house-geo.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(tx){var bs=atob(tx.trim()),u8=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)u8[q]=bs.charCodeAt(q);var b=u8.buffer;
+        var h=new Uint32Array(b,0,2),nv=h[0],nf=h[1],o=8;var geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.BufferAttribute(new Int16Array(b,o,nv*3),3,true));o+=nv*6;
+        geo.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(b,o,nv*4),4),3,0,true));o+=nv*4;
+        geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,nv*2),2,true));o+=nv*4;
+        geo.setIndex(new T.BufferAttribute(new Uint16Array(b,o,nf*3),1));
+        var map=new T.TextureLoader().load('img/house-tex.jpg',function(){ready|=1});map.anisotropy=4;
+        var em=new T.TextureLoader().load('img/house-emis.png');
+        hmat=new T.MeshPhongMaterial({map:map,emissiveMap:em,emissive:new T.Color(1,.62,.25),emissiveIntensity:0,shininess:0,specular:0});
+        hmat.onBeforeCompile=function(s){s.uniforms.uTint={value:new T.Vector3(1,1,1)};hmat.userData.sh=s;
+          s.fragmentShader='uniform vec3 uTint;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv,.8);diffuseColor*=texelColor;')
+            .replace('#include <dithering_fragment>','float fe=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));gl_FragColor.rgb*=uTint*(1.-.22*pow(fe,2.));\n#include <dithering_fragment>')};
+        var mesh=new T.Mesh(geo,hmat);houseG=new T.Group();houseG.add(mesh);scene.add(houseG);
+        contact=new T.Mesh(new T.PlaneGeometry(2.6,2.1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:.5}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vUv;void main(){float r=length((vUv-.5)*vec2(1.,1.15));gl_FragColor=vec4(.16,.1,.05,uA*(1.-smoothstep(.18,.5,r)));}'}));
+        contact.rotation.x=-Math.PI/2;contact.position.set(0,-.835,0);contact.renderOrder=1;houseG.add(contact);
+        shadowM=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x2a1a10,transparent:true,opacity:.22,depthWrite:false}));shadowM.matrixAutoUpdate=false;shadowM.renderOrder=1;scene.add(shadowM);
+        var s=1.25;houseG.scale.setScalar(s);houseG.rotation.y=-40*Math.PI/180;houseG.updateMatrixWorld();
+        houseG.position.copy(doorW).sub(HL.door.clone().multiplyScalar(s).applyAxisAngle(new T.Vector3(0,1,0),houseG.rotation.y));houseG.updateMatrixWorld(true);
+        for(var k in HL)HW[k]=HL[k].clone().applyMatrix4(houseG.matrixWorld);
+        ready|=2;
+      }).catch(giveUp);
+    }
+    // 螢火蟲、煙
+    var FN=small?30:46,fg=new T.BufferGeometry(),fp=new Float32Array(FN*3),fs=new Float32Array(FN);for(var i=0;i<FN;i++){fp[i*3]=Math.random();fp[i*3+1]=Math.random();fp[i*3+2]=Math.random();fs[i]=Math.random()}
+    fg.setAttribute('position',new T.BufferAttribute(fp,3));fg.setAttribute('seed',new T.BufferAttribute(fs,1));
+    var fmat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:0},uC:{value:new T.Vector3()},uS:{value:new T.Vector3(4,1.1,3)},uPx:{value:1}},
+      vertexShader:'attribute float seed;uniform float uT;uniform vec3 uC;uniform vec3 uS;uniform float uPx;varying float vA;void main(){vec3 p=position;float t=uT*.25+seed*40.;p+=vec3(sin(t*1.3+seed*7.)*.05,sin(t*.9+seed*3.)*.06,cos(t*1.1+seed*5.)*.05);vec3 w=uC+(p-vec3(.5,0.,.5))*uS;vec4 mv=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mv;vA=.35+.65*pow(.5+.5*sin(uT*1.7+seed*50.),3.);gl_PointSize=min(uPx*(10.+seed*8.)/-mv.z*6.,uPx*26.);vA*=smoothstep(.5,1.4,-mv.z);}',
+      fragmentShader:'uniform float uA;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);float g=exp(-r*r*28.)+.35*exp(-r*r*7.);gl_FragColor=vec4(vec3(1.,.85,.42)*g*vA*uA,1.);}'});
+    var flies=new T.Points(fg,fmat);flies.frustumCulled=false;scene.add(flies);
+    var SN=26,sg=new T.BufferGeometry(),sp=new Float32Array(SN*3),ss=new Float32Array(SN);for(var i=0;i<SN;i++)ss[i]=i/SN;
+    sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('seed',new T.BufferAttribute(ss,1));
+    var smat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uO:{value:new T.Vector3()},uPx:{value:1},uCol:{value:new T.Vector3(1,.96,.92)},uA:{value:.5}},
+      vertexShader:'attribute float seed;uniform float uT;uniform vec3 uO;uniform float uPx;varying float vF;void main(){float f=fract(seed+uT*.045);vF=f;vec3 p=uO+vec3(f*1.1+sin(f*6.+seed*9.)*.12,f*1.6,-f*.3);vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uPx*(40.+f*170.)/-mv.z*3.;}',
+      fragmentShader:'uniform vec3 uCol;uniform float uA;varying float vF;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);float a=smoothstep(.5,.1,r)*(1.-vF)*smoothstep(0.,.08,vF)*uA*.32;gl_FragColor=vec4(uCol,a);}'});
+    var smoke=new T.Points(sg,smat);smoke.frustumCulled=false;scene.add(smoke);
+    // 後製：泛光、光束、紙紋、暗角
+    var W=0,Hh=0,rtS,rtA,rtB,rtR;
+    function mkRT(w,h){return new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true})}
+    var fsq=new T.Mesh(new T.PlaneBufferGeometry(2,2)),fsc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1);fsc.add(fsq);fsq.frustumCulled=false;
+    var VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+    var mBright=new T.ShaderMaterial({uniforms:{t:{value:null},uTh:{value:.8}},vertexShader:VS,fragmentShader:'uniform sampler2D t;uniform float uTh;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(uTh,uTh+.25,l),1.);}'});
+    var mBlur=new T.ShaderMaterial({uniforms:{t:{value:null},uD:{value:new T.Vector2()}},vertexShader:VS,fragmentShader:'uniform sampler2D t;uniform vec2 uD;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+uD*1.38).rgb+texture2D(t,vUv-uD*1.38).rgb)*.316;c+=(texture2D(t,vUv+uD*3.23).rgb+texture2D(t,vUv-uD*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}'});
+    var mRay=new T.ShaderMaterial({uniforms:{t:{value:null},uP:{value:new T.Vector2(.5,.5)}},vertexShader:VS,fragmentShader:'uniform sampler2D t;uniform vec2 uP;varying vec2 vUv;void main(){vec2 d=(vUv-uP)/40.;vec2 q=vUv;vec3 c=vec3(0.);float w=1.;for(int i=0;i<40;i++){c+=texture2D(t,q).rgb*w;w*=.955;q-=d;}gl_FragColor=vec4(c/14.,1.);}'});
+    var mComp=new T.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},tR:{value:null},uBloom:{value:.3},uRay:{value:.2},uRes:{value:new T.Vector2()},uNight:{value:0}},vertexShader:VS,
+      fragmentShader:['uniform sampler2D tS;uniform sampler2D tB;uniform sampler2D tR;uniform float uBloom;uniform float uRay;uniform vec2 uRes;uniform float uNight;varying vec2 vUv;',
+      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+      'void main(){vec3 c=texture2D(tS,vUv).rgb;vec3 b=texture2D(tB,vUv).rgb;vec3 r=texture2D(tR,vUv).rgb;c=1.-(1.-c)*(1.-b*uBloom);c+=r*uRay;',
+      ' vec2 p=vUv*uRes;float g=n2(p*.35)*.5+n2(p*.09)*.35+n2(p*.021)*.15;c*=1.+(g-.5)*.07;vec2 v=vUv-.5;c*=1.-dot(v,v)*(.28+uNight*.35);gl_FragColor=vec4(c,1.);}'].join('\n')});
+    function pass(m,dst){fsq.material=m;hr.setRenderTarget(dst);hr.render(fsc,oc)}
+    var dpr=Math.min(devicePixelRatio||1,small?1.5:1.75);hr.setPixelRatio(dpr);
+    function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(w===W&&h===Hh)return;W=w;Hh=h;hr.setSize(w,h,false);
+      if(rtS){rtS.dispose();rtA.dispose();rtB.dispose();rtR.dispose()}rtS=mkRT(Math.round(w*dpr),Math.round(h*dpr));var qw=Math.max(2,w>>2),qh=Math.max(2,h>>2);rtA=mkRT(qw,qh);rtB=mkRT(qw,qh);rtR=mkRT(qw,qh);mComp.uniforms.uRes.value.set(w,h)}
+    // 畫面構圖：寬螢幕看全景，手機把小屋放在下方
+    function view(){var A=W/Hh,fw,fh,x,y;
+      if(A>=IW/IH){fw=IW;fh=IW/A;x=0;y=IH-fh}
+      else if(A>=1.1){fh=Math.min(IH*1.25,IW/A);fw=Math.min(IW,Math.max(fh*A,.82*IW));fh=fw/A;x=Math.max(0,Math.min(IW-fw,.69*IW-fw*.72));y=IH-fh}
+      else{fw=Math.min(IW,1000);fh=fw/A;x=Math.max(0,Math.min(IW-fw,.69*IW-fw*.5));y=IH-fh*(A<.8?.97:1)}
+      return [x,y,fw,fh]}
+    // 游標／手指＝一盞提燈
+    var ray=new T.Raycaster(),mouse=new T.Vector2(),ptr=null,curW=null,curA=0,dirty=false;
+    stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect();ptr=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];dirty=true},{passive:true});
+    stage.addEventListener('pointerdown',function(e){var r=stage.getBoundingClientRect();ptr=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];dirty=true},{passive:true});
+    stage.addEventListener('pointerleave',function(){ptr=null});
+    var Y=new T.Vector3(0,1,0),base=new T.Vector3();
+    function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+    function out(dir,d){return dir.clone().applyAxisAngle(Y,houseG.rotation.y).multiplyScalar(d)}
+    H3={frame:function(t,H,st){
+      if(fail)return;resize();if(ready!==3||!terr)return;
+      if(cv.style.opacity!=='1'){cv.style.opacity='1';lSky.style.visibility='hidden';WN.lGlow.style.visibility='hidden';['flies','warmcur'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});[WN.vDusk,WN.vNight].forEach(function(v){try{v.pause()}catch(e){}})}
+      var n=H.night||0,z=H.z||0,p=H.p||0,open=Math.max(0,Math.min(1,(p-.58)/.32));open*=open;
+      var v=view(),zz=Math.pow(z,1.5);
+      var tgt=HW.doorC.clone().add(out(new T.Vector3(0,0,1),.75)).add(new T.Vector3(0,.22,0));
+      cam.position.lerpVectors(base,tgt,zz*.96);
+      var sw=1-zz*.85;cam.position.x+=-st.x*.09*sw;cam.position.y+=st.y*.045*sw;
+      var k=Math.pow(z,2);cam.aspect=IW/IH;
+      cam.setViewOffset(IW,IH,v[0]*(1-k)+(IW*.5-v[2]*.5)*k,v[1]*(1-k)+(IH*.5-v[3]*.5)*k,v[2],v[3]);
+      var fwd=new T.Vector3(0,0,-1),toDoor=HW.doorC.clone().sub(cam.position).normalize();
+      cam.lookAt(cam.position.clone().add(fwd.lerp(toDoor,k)));cam.updateMatrixWorld();cam.updateProjectionMatrix();
+      var dusk=1-n;
+      hemi.intensity=.92*dusk+.62*n;hemi.color.setRGB(dusk+.6*n,.94*dusk+.68*n,.86*dusk+n);hemi.groundColor.setRGB(.42*dusk+.16*n,.4*dusk+.18*n,.25*dusk+.26*n);
+      sun.intensity=.5*dusk;sun.position.copy(houseG.position).add(SUN);sun.target.position.copy(houseG.position);
+      var win=Math.min(1,(H.glow||0)/.6),flick=.92+.08*Math.sin(t*7.1)*Math.sin(t*3.3);
+      hmat.emissiveIntensity=win*1.1*flick;if(hmat.userData.sh)hmat.userData.sh.uniforms.uTint.value.set(1.03*dusk+.95*n,.99*dusk+.97*n,.93*dusk+1.05*n);
+      if(dirty&&ptr){dirty=false;mouse.set(ptr[0]*2-1,-ptr[1]*2+1);ray.setFromCamera(mouse,cam);var hit=ray.intersectObjects([terr,houseG.children[0]],false);curW=hit.length?hit[0].point.clone().addScaledVector(ray.ray.direction,-.25).add(new T.Vector3(0,.12,0)):curW}
+      curA+=((ptr&&curW?1:0)-curA)*.12;
+      var spec=[
+        [HW.winL.clone().add(new T.Vector3(0,-.15,0)).add(out(new T.Vector3(0,0,1),.7)),[1,.62,.28],.8*win*flick,1.8],
+        [HW.winR.clone().add(new T.Vector3(0,-.15,0)).add(out(new T.Vector3(0,0,1),.7)),[1,.62,.28],.8*win*flick,1.8],
+        [HW.lant.clone().add(out(new T.Vector3(0,0,1),.12)),[1,.7,.35],win*(.9+.1*Math.sin(t*11)),.9],
+        [HW.doorC.clone().add(out(new T.Vector3(0,0,1),.5)),[1,.74,.42],open*3.2,2.8],
+        [curW||new T.Vector3(0,-99,0),[1,.8,.5],curA*(.35+.75*n),1.25],
+        [HW.door.clone().add(new T.Vector3(.6,.25,.9)),[.9,.95,.5],.35*(.25+.75*n)*(.5+.5*Math.sin(t*1.7)),.8]];
+      var U=terr.material.uniforms;
+      for(var i=0;i<NL;i++){var s=spec[i];lights[i].position.copy(s[0]);lights[i].color.setRGB(s[1][0],s[1][1],s[1][2]);lights[i].intensity=s[2];lights[i].distance=s[3];
+        U.uLP.value[i].set(s[0].x,s[0].y,s[0].z,s[3]);U.uLC.value[i].set(s[1][0]*s[2],s[1][1]*s[2],s[1][2]*s[2],0)}
+      U.uTop.value.setRGB((223+(36-223)*n)/255,(189+(55-189)*n)/255,(173+(88-173)*n)/255);hr.setClearColor(U.uTop.value);U.uNight.value=n;U.uT.value=t;
+      var Ld=SUN.clone().normalize(),gy=HW.door.y+.005;
+      shadowM.matrix.multiplyMatrices(new T.Matrix4().set(1,-Ld.x/Ld.y,0,Ld.x/Ld.y*gy,0,0,0,gy,0,-Ld.z/Ld.y,1,Ld.z/Ld.y*gy,0,0,0,1),houseG.matrixWorld);
+      shadowM.material.opacity=.22*dusk;contact.material.uniforms.uA.value=.42*dusk+.3*n;
+      var pxs=dpr*Hh/900;
+      fmat.uniforms.uT.value=t;fmat.uniforms.uA.value=.25+.75*n;fmat.uniforms.uC.value.copy(HW.door).add(new T.Vector3(.2,.15,1.1));fmat.uniforms.uPx.value=pxs;
+      smat.uniforms.uT.value=t;smat.uniforms.uO.value.copy(HW.chim);smat.uniforms.uPx.value=pxs;smat.uniforms.uCol.value.set(1-.35*n,.97-.3*n,.94-.2*n);smat.uniforms.uA.value=.6-.2*n;
+      hr.setRenderTarget(rtS);hr.render(scene,cam);
+      mBright.uniforms.t.value=rtS.texture;mBright.uniforms.uTh.value=.8-.22*n;pass(mBright,rtA);
+      for(var it=0;it<2;it++){mBlur.uniforms.t.value=rtA.texture;mBlur.uniforms.uD.value.set(1.6/rtA.width,0);pass(mBlur,rtB);mBlur.uniforms.t.value=rtB.texture;mBlur.uniforms.uD.value.set(0,1.6/rtA.height);pass(mBlur,rtA)}
+      var src=(n<.5?new T.Vector3(-12,6,-60):HW.doorC.clone()).project(cam);mRay.uniforms.uP.value.set(src.x*.5+.5,src.y*.5+.5);mRay.uniforms.t.value=rtA.texture;pass(mRay,rtR);
+      mComp.uniforms.tS.value=rtS.texture;mComp.uniforms.tB.value=rtA.texture;mComp.uniforms.tR.value=rtR.texture;mComp.uniforms.uBloom.value=.3+.3*n+open*.4;mComp.uniforms.uRay.value=.18*dusk+.22*n+open*.25;mComp.uniforms.uNight.value=n;
+      pass(mComp,null);
+      // 門的光從真正的門口擴散
+      var dp=HW.doorC.clone().project(cam),dl=document.getElementById('doorlight');if(dl){dl.style.setProperty('--dx',((dp.x*.5+.5)*W)+'px');dl.style.setProperty('--dy',((.5-dp.y*.5)*Hh)+'px')}
+    }};
+  })();
   // ---------- 結尾夜景 ----------
   var homeStage=WN.homeStage,pic=homeStage.querySelector('.pic');
   var orr=makeRenderer(homeStage,pic.nextSibling);
-  var OU=null,omat,oscene;
+  var OU=null,omat,oscene,ocam=new T.Camera();
   if(orr){
     OU={uRes:{value:new T.Vector2()},uRect:{value:new T.Vector4()},uDoor:{value:new T.Vector2()},uZ:{value:0},uBase:{value:1.03},uK:{value:new T.Vector2(.02,.05)},uTilt:{value:new T.Vector2()},uAmp:{value:18},uDpr:{value:1},tDepth:{value:tDepth},
-      tOff:{value:tex('img/scene-night-off'+suf+'.webp')},tOn:{value:HU.tNight.value},tV:{value:vtex(WN.vHome)},uV:{value:0},uOn:{value:0},uVid:{value:0},uTopc:{value:new T.Vector3(36/255,55/255,90/255)}};
+      tOff:{value:tex('img/scene-night-off'+suf+'.webp')},tOn:{value:tex('img/scene-night'+suf+'.webp')},tV:{value:vtex(WN.vHome)},uV:{value:0},uOn:{value:0},uVid:{value:0},uTopc:{value:new T.Vector3(36/255,55/255,90/255)}};
     var OF=COMMON+'\n'+['uniform sampler2D tOff;uniform sampler2D tOn;uniform sampler2D tV;uniform float uV;uniform float uOn;uniform float uVid;uniform vec3 uTopc;',
     'void main(){vec2 p=fragPx();vec2 q=srcPx(p);vec2 iu=(q-uRect.xy)/uRect.zw;vec2 tu=vec2(clamp(iu.x,0.,1.),1.-clamp(iu.y,0.,1.));',
     ' vec3 off=texture2D(tOff,tu).rgb;vec3 on=texture2D(tOn,tu).rgb;float vu=(iu.x-'+VX0.toFixed(6)+')/'+VW.toFixed(6)+';float wv=smoothstep(0.,.07,vu)*(1.-smoothstep(.93,1.,vu));',
@@ -495,17 +634,12 @@ footer a{color:#fff;text-decoration:none}
     oscene=new T.Scene();oscene.add(new T.Mesh(new T.PlaneBufferGeometry(2,2),omat));
   }
   // 平面版改為隱藏（影片與小貓畫布仍在背後播放，當作貼圖來源）
-  lSky.style.visibility='hidden';WN.lGlow.style.visibility='hidden';if(orr)pic.style.visibility='hidden';
+  if(orr)pic.style.visibility='hidden';
   var dprCap=small?1.5:1.75;
   function size(r,host,U){var w=host.clientWidth,h=host.clientHeight,d=Math.min(devicePixelRatio||1,dprCap);r.setPixelRatio(d);r.setSize(w,h,false);U.uRes.value.set(w,h);U.uDpr.value=d}
   function measure(){
-    size(hr,stage,HU);
-    var b=WN.coverBox(lSky,IW,IH,WN.sceneImg,0,1);var rx=b.l+lSky.offsetLeft,ry=b.t+lSky.offsetTop;
-    HU.uRect.value.set(rx,ry,b.w,b.h);HU.uDoor.value.set(rx+b.w*.627,ry+b.h*.615);HU.uAmp.value=Math.max(12,b.w*.014);
     if(orr){size(orr,homeStage,OU);var pb=WN.coverBox(pic,IW,IH,WN.nOn,0,1);var px=pb.l+pic.offsetLeft,py=pb.t+pic.offsetTop;OU.uRect.value.set(px,py,pb.w,pb.h);OU.uDoor.value.set(px+pb.w*.627,py+pb.h*.615);OU.uAmp.value=Math.max(12,pb.w*.014);}
   }
-  // 小貓：影片版（低解析度畫布）就緒後換上，否則用靜態水彩貓
-  function catRect(vid){return vid?[1488.8/IW,671.9/IH,133.9/IW,107.1/IH]:[1514.7/IW,671.8/IH,73.9/IW,105/IH]}
   // 傾斜：手機陀螺儀（iOS 需點一下按鈕授權），電腦用滑鼠
   function onOri(e){if(e.gamma==null)return;if(!gyro)gyro={g:e.gamma,b:e.beta};tilt.x=Math.max(-1,Math.min(1,(e.gamma-gyro.g)/18));tilt.y=Math.max(-1,Math.min(1,(e.beta-gyro.b)/18));lastPtr=performance.now()}
   var DOE=window.DeviceOrientationEvent;
@@ -522,17 +656,10 @@ footer a{color:#fff;text-decoration:none}
     var H=window.__H||{},t=(now-t0)/1000;
     var idle=(now-lastPtr>2500)&&!reduce;var ix=idle?Math.sin(t*.32)*.45:0,iy=idle?Math.cos(t*.23)*.25:0;
     st.x+=((tilt.x+ix)-st.x)*.06;st.y+=((tilt.y+iy)-st.y)*.06;
-    if(inView(stage)){
-      HU.uZ.value=H.z||0;HU.uNight.value=H.night||0;HU.uGlow.value=H.glow||0;HU.uSun.value=1-(H.night||0);HU.uTime.value=t;HU.uTilt.value.set(-st.x,-st.y*.6);
-      var n=H.night||0;HU.uTopc.value.set((223+(36-223)*n)/255,(189+(55-189)*n)/255,(173+(88-173)*n)/255);
-      HU.uVD.value=WN.vDusk.readyState>=2?1:0;HU.uVN.value=WN.vNight.readyState>=2?1:0;
-      var vid=!WN.catCv.hidden;if(vid){HU.tCat.value=catCanvasTex;catCanvasTex.needsUpdate=true}else HU.tCat.value=catStatic;
-      if(HU.uCatVid.value!==(vid?1:0)||!HU.uCatRect.value.z){var cr=catRect(vid);HU.uCatRect.value.set(cr[0],cr[1],cr[2],cr[3]);HU.uCatVid.value=vid?1:0}
-      hr.render(hscene,cam);
-    }
+    if(H3&&inView(stage))H3.frame(t,H,st);
     if(orr&&inView(homeStage)){
       OU.uOn.value=H.homeOn||0;OU.uVid.value=H.homeVid||0;OU.uV.value=WN.vHome.readyState>=2?1:0;OU.uZ.value=H.homeP||0;OU.uTilt.value.set(-st.x,-st.y*.6);
-      orr.render(oscene,cam);
+      orr.render(oscene,ocam);
     }
     requestAnimationFrame(loop);
   }
