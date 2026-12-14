@@ -374,7 +374,8 @@ footer a{color:#fff;text-decoration:none}
     var ci=seg(p,.3,.42)*(1-seg(p,.56,.66));
     cap.style.opacity=ci.toFixed(3);cap.style.transform='translate3d(0,'+((1-seg(p,.3,.42))*24)+'px,0)';
     var R=Math.hypot(innerWidth,vh)*2.6;
-    creamFill.style.opacity=seg(p,.8,.92).toFixed(3);
+    if(window.__3D){open=seg(p,.8,.95);open*=open}
+    creamFill.style.opacity=(window.__3D?seg(p,.86,.95):seg(p,.8,.92)).toFixed(3);
     var wt=seg(p,.86,.97);wtitle.style.opacity=wt.toFixed(3);wtitle.style.transform='translateY(calc(-50% + '+((1-wt)*30)+'px))';
     dl.style.opacity=open>0?1:0;dl.style.setProperty('--r',(open*R)+'px');
     // ---- 導覽列顏色 ----
@@ -470,9 +471,9 @@ footer a{color:#fff;text-decoration:none}
     var tDuskP=tex('img/plate-dusk'+suf+'.webp'),tNightP=tex('img/plate-night'+suf+'.webp');
     var NL=6,lights=[];for(var i=0;i<NL;i++){var pl=new T.PointLight(0xffb060,0,1.5,2);scene.add(pl);lights.push(pl)}
     var hemi=new T.HemisphereLight(0xfff1e0,0x6b6a40,.9);scene.add(hemi);
-    var sun=new T.DirectionalLight(0xffc890,.55);scene.add(sun);scene.add(sun.target);
+    var sun=new T.DirectionalLight(0xffc890,.55);scene.add(sun);scene.add(sun.target);var rimL=new T.DirectionalLight(0xff9a66,0);scene.add(rimL);scene.add(rimL.target);
     var SUN=new T.Vector3(-2.5,3,1.2);
-    var terr,bgm,doorW,houseG,shadowM,contact,hmat,ready=0,fail=false;
+    var dmat,doorPivot,imat,bmat,beam,dustM,rim,terr,bgm,doorW,houseG,shadowM,contact,hmat,ready=0,fail=false;
     var HL={door:new T.Vector3(.03,-.842,.6),winL:new T.Vector3(-.447,-.44,.6),winR:new T.Vector3(.435,-.447,.6),lant:new T.Vector3(-.185,-.32,.68),chim:new T.Vector3(-.563,.85,.16),doorC:new T.Vector3(.03,-.55,.6)},HW={};
     function giveUp(){if(fail)return;fail=true;window.__3D=false;cv.remove();H3=null;[WN.vDusk,WN.vNight].forEach(function(v){try{v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}})}
     // 地形
@@ -486,9 +487,9 @@ footer a{color:#fff;text-decoration:none}
         for(var i=0;i<pos.count;i++){var u=uv.getX(i),v=1-uv.getY(i);var w=fn(u,v);pos.setXYZ(i,w.x,w.y,w.z)}geo.computeVertexNormals();
         var st=new Float32Array(pos.count),cols=GX+1;if(stretch)for(var i=0;i<pos.count;i++){var r=Math.floor(i/cols),q=i%cols,zi=-pos.getZ(i),mm=0;for(var k=0;k<4;k++){var rr=r+[0,0,1,-1][k],qq=q+[1,-1,0,0][k];if(rr<0||rr>GY||qq<0||qq>GX)continue;var zj=-pos.getZ(rr*cols+qq);mm=Math.max(mm,Math.abs(zj-zi)/Math.min(zi,zj))}st[i]=mm}
         geo.setAttribute('aSt',new T.BufferAttribute(st,1));return geo}
-      var mat=new T.ShaderMaterial({uniforms:{uT:{value:0},tDusk:{value:tDuskP},tNight:{value:tNightP},uNight:{value:0},uLP:{value:[]},uLC:{value:[]},uTop:{value:new T.Color()}},
+      var mat=new T.ShaderMaterial({uniforms:{uT:{value:0},tDusk:{value:tDuskP},tNight:{value:tNightP},uNight:{value:0},uLP:{value:[]},uLC:{value:[]},uTop:{value:new T.Color()},uNear:{value:0}},
         vertexShader:'attribute float aSt;varying float vSt;varying vec2 vUv;varying vec3 vW;varying vec3 vN;void main(){vSt=aSt;vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
-        fragmentShader:['uniform float uT;uniform sampler2D tDusk;uniform sampler2D tNight;uniform float uNight;uniform vec4 uLP['+NL+'];uniform vec4 uLC['+NL+'];uniform vec3 uTop;',
+        fragmentShader:['uniform float uT;uniform sampler2D tDusk;uniform sampler2D tNight;uniform float uNight;uniform vec4 uLP['+NL+'];uniform vec4 uLC['+NL+'];uniform vec3 uTop;uniform float uNear;',
         'varying vec2 vUv;varying vec3 vW;varying vec3 vN;varying float vSt;',
         'void main(){if(vSt>.35)discard;vec2 uv=vUv;float far=smoothstep(60.,120.,-vW.z);uv+=far*vec2(sin(uT*.11+vUv.y*9.)+sin(uT*.07+vUv.x*5.),cos(uT*.09+vUv.x*7.))*.0016;',
         ' vec3 du=texture2D(tDusk,uv).rgb;vec3 ni=texture2D(tNight,uv).rgb;',
@@ -496,7 +497,8 @@ footer a{color:#fff;text-decoration:none}
         ' if(gm>0.){du=mix(du,texture2D(tDusk,uv+wo).rgb,gm);ni=mix(ni,texture2D(tNight,uv+wo).rgb,gm);}',
         ' vec3 col=mix(du,ni,uNight);vec3 N=normalize(vN);vec3 acc=vec3(0.);',
         ' for(int i=0;i<'+NL+';i++){vec3 L=uLP[i].xyz-vW;float d=length(L);float a=pow(clamp(1.-d/uLP[i].w,0.,1.),2.);float nd=.45+.55*max(dot(N,L/max(d,.001)),0.);acc+=uLC[i].rgb*a*nd;}',
-        ' col+=mix(du,vec3(dot(du,vec3(.33))),.3)*acc;',
+        ' col+=mix(du,vec3(dot(du,vec3(.33))),.3)*acc/(1.+.6*max(acc.r,max(acc.g,acc.b)));',
+        ' float nr=1.-smoothstep(.9,2.6,distance(vW,cameraPosition));col=mix(col,col*vec3(.42,.45,.6),nr*uNear);',
         ' col=mix(col,uTop,smoothstep(.965,1.,vUv.y));gl_FragColor=vec4(col,1.);}'].join('\n')});
       for(var k=0;k<NL;k++){mat.uniforms.uLP.value.push(new T.Vector4(0,-99,0,1));mat.uniforms.uLC.value.push(new T.Vector4())}
       bgm=new T.Mesh(grid(function(u,v){return px2w(u*IW,v*IH,eAt(u,v)*.85).multiplyScalar(1.01)},false),mat);bgm.renderOrder=-1;scene.add(bgm);
@@ -511,11 +513,11 @@ footer a{color:#fff;text-decoration:none}
         geo.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(b,o,nv*4),4),3,0,true));o+=nv*4;
         geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,nv*2),2,true));o+=nv*4;
         geo.setIndex(new T.BufferAttribute(new Uint16Array(b,o,nf*3),1));
-        var map=new T.TextureLoader().load('img/house-tex.jpg',function(){ready|=1});map.anisotropy=4;
+        var map=new T.TextureLoader().load('img/house-tex'+(small?'-s':'')+'.jpg',function(){ready|=1});map.anisotropy=Math.min(8,hr.capabilities.getMaxAnisotropy());
         var em=new T.TextureLoader().load('img/house-emis.png');
         hmat=new T.MeshPhongMaterial({map:map,emissiveMap:em,emissive:new T.Color(1,.62,.25),emissiveIntensity:0,shininess:0,specular:0});
         hmat.onBeforeCompile=function(s){s.uniforms.uTint={value:new T.Vector3(1,1,1)};hmat.userData.sh=s;
-          s.fragmentShader='uniform vec3 uTint;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv,.8);diffuseColor*=texelColor;')
+          s.fragmentShader='uniform vec3 uTint;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);diffuseColor*=texelColor;')
             .replace('#include <dithering_fragment>','float fe=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));gl_FragColor.rgb*=uTint*(1.-.22*pow(fe,2.));\n#include <dithering_fragment>')};
         var mesh=new T.Mesh(geo,hmat);houseG=new T.Group();houseG.add(mesh);scene.add(houseG);
         contact=new T.Mesh(new T.PlaneGeometry(2.6,2.1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:.5}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vUv;void main(){float r=length((vUv-.5)*vec2(1.,1.15));gl_FragColor=vec4(.16,.1,.05,uA*(1.-smoothstep(.18,.5,r)));}'}));
@@ -524,6 +526,36 @@ footer a{color:#fff;text-decoration:none}
         var s=1.25;houseG.scale.setScalar(s);houseG.rotation.y=-40*Math.PI/180;houseG.updateMatrixWorld();
         houseG.position.copy(doorW).sub(HL.door.clone().multiplyScalar(s).applyAxisAngle(new T.Vector3(0,1,0),houseG.rotation.y));houseG.updateMatrixWorld(true);
         for(var k in HL)HW[k]=HL[k].clone().applyMatrix4(houseG.matrixWorld);
+        // 門：真的可以打開（鉸鏈在右側，向外開）
+        var shp=new T.Shape();shp.moveTo(-.145,-.746);shp.lineTo(.145,-.746);shp.lineTo(.145,-.36);shp.absellipse(0,-.36,.145,.11,0,Math.PI,false);shp.lineTo(-.145,-.746);
+        var dg=new T.ExtrudeGeometry(shp,{depth:.028,bevelEnabled:false,curveSegments:20}),dp=dg.attributes.position,du=dg.attributes.uv;
+        for(var i=0;i<dp.count;i++)du.setXY(i,(dp.getX(i)+.145)/.29,(dp.getY(i)+.746)/.496);du.needsUpdate=true;dg.computeVertexNormals();dg.translate(-.145,0,0);
+        var dtx=new T.TextureLoader().load('img/door-tex.webp');dtx.anisotropy=4;
+        dmat=new T.MeshPhongMaterial({map:dtx,shininess:6,specular:0x222222});
+        doorPivot=new T.Group();doorPivot.position.set(.145,0,.566);var dm=new T.Mesh(dg,dmat);doorPivot.add(dm);houseG.add(doorPivot);
+        imat=new T.ShaderMaterial({uniforms:{uI:{value:0},uT:{value:0}},vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+          fragmentShader:'uniform float uI;uniform float uT;varying vec2 vP;void main(){float yy=(vP.y+.746)/.496;float xx=vP.x/.145;vec3 c=mix(vec3(.55,.28,.12),vec3(1.,.72,.42),smoothstep(-.1,.7,yy));float core=exp(-(xx*xx*1.6+pow((yy-.42)*2.,2.)));c=mix(c,vec3(1.,.95,.84),core*.85);c*=1.-.35*smoothstep(.6,1.,abs(xx));c*=.94+.06*sin(uT*6.3)*sin(uT*2.7);gl_FragColor=vec4(c*mix(.12,1.,uI),1.);}'});
+        var ip=new T.Mesh(new T.ShapeGeometry(shp,20),imat);ip.position.z=.563;houseG.add(ip);
+        // 從門口灑出的光：地上的光暈 + 光束 + 灰塵
+        bmat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uA:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+          fragmentShader:'uniform float uA;varying vec2 vUv;void main(){float a=(1.-vUv.y)*(1.-vUv.y)*smoothstep(0.,.35,vUv.x)*smoothstep(1.,.65,vUv.x);gl_FragColor=vec4(vec3(1.,.8,.52)*a*uA*.55,1.);}'});
+        var bg2=new T.BufferGeometry(),L2=1.7,bv=[],bu=[],bi=[];
+        function quad(a,b,c,d){var o=bv.length/3;bv.push.apply(bv,a.concat(b,c,d));bu.push(0,0,1,0,1,1,0,1);bi.push(o,o+1,o+2,o,o+2,o+3)}
+        var X0=.145,YB=-.746,YT=-.27,X1=.5,YB1=-.842,YT1=-.05;
+        quad([-X0,YB,.57],[X0,YB,.57],[X1,YB1+.004,.57+L2],[-X1,YB1+.004,.57+L2]);
+        quad([-X0,YT,.57],[X0,YT,.57],[X1,YT1,.57+L2],[-X1,YT1,.57+L2]);
+        quad([-X0,YB,.57],[-X0,YT,.57],[-X1,YT1,.57+L2],[-X1,YB1,.57+L2]);
+        quad([X0,YT,.57],[X0,YB,.57],[X1,YB1,.57+L2],[X1,YT1,.57+L2]);
+        bg2.setAttribute('position',new T.Float32BufferAttribute(bv,3));bg2.setAttribute('uv',new T.Float32BufferAttribute(bu,2));bg2.setIndex(bi);
+        // uv.y 沿著光束長度；把 uv 改成 (橫向,長度)
+        var buv=bg2.attributes.uv;for(var i=0;i<buv.count;i+=4){buv.setXY(i,0,0);buv.setXY(i+1,1,0);buv.setXY(i+2,1,1);buv.setXY(i+3,0,1)}
+        beam=new T.Mesh(bg2,bmat);beam.renderOrder=3;houseG.add(beam);
+        var DN=60,dgeo=new T.BufferGeometry(),dpos=new Float32Array(DN*3),dsd=new Float32Array(DN);for(var i=0;i<DN;i++){dpos[i*3]=Math.random();dpos[i*3+1]=Math.random();dpos[i*3+2]=Math.random();dsd[i]=Math.random()}
+        dgeo.setAttribute('position',new T.BufferAttribute(dpos,3));dgeo.setAttribute('seed',new T.BufferAttribute(dsd,1));
+        dustM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:0},uPx:{value:1}},
+          vertexShader:'attribute float seed;uniform float uT;uniform float uPx;varying float vA;void main(){vec3 q=position;q.y=fract(q.y+uT*.02*(.5+seed));q.x+=sin(uT*.6+seed*20.)*.03;float zz=q.z;vec3 p=vec3((q.x-.5)*mix(.28,.9,zz),mix(-.74,-.84,zz)+q.y*mix(.46,.75,zz),.6+zz*1.4);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vA=(1.-zz)*(.4+.6*sin(uT*2.+seed*30.)*.5+.3);gl_PointSize=min(uPx*(2.+seed*3.)/-mv.z*4.,uPx*12.);}',
+          fragmentShader:'uniform float uA;varying float vA;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.88,.65)*smoothstep(.5,0.,r)*vA*uA,1.);}'});
+        var dust=new T.Points(dgeo,dustM);dust.frustumCulled=false;dust.renderOrder=4;houseG.add(dust);
         ready|=2;
       }).catch(giveUp);
     }
@@ -575,33 +607,34 @@ footer a{color:#fff;text-decoration:none}
     H3={frame:function(t,H,st){
       if(fail)return;resize();if(ready!==3||!terr)return;
       if(cv.style.opacity!=='1'){cv.style.opacity='1';lSky.style.visibility='hidden';WN.lGlow.style.visibility='hidden';['flies','warmcur'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});[WN.vDusk,WN.vNight].forEach(function(v){try{v.pause()}catch(e){}})}
-      var n=H.night||0,z=H.z||0,p=H.p||0,open=Math.max(0,Math.min(1,(p-.58)/.32));open*=open;
-      var v=view(),zz=Math.pow(z,1.5);
-      var tgt=HW.doorC.clone().add(out(new T.Vector3(0,0,1),.75)).add(new T.Vector3(0,.22,0));
-      cam.position.lerpVectors(base,tgt,zz*.96);
+      var n=H.night||0,p=H.p||0;function sg(a,b){return Math.max(0,Math.min(1,(p-a)/(b-a)))}var A=ease(sg(0,.56)),O=ease(sg(.54,.72)),Cp=ease(sg(.7,.9)),z=A,open=O;
+      var v=view(),zz=Math.pow(A,1.25);
+      var stop=HW.doorC.clone().add(out(new T.Vector3(0,0,1),3.4)).add(new T.Vector3(0,.32,0)),endP=HW.doorC.clone().add(out(new T.Vector3(0,0,1),.1));
+      cam.position.lerpVectors(base,stop,zz);if(Cp>0)cam.position.lerp(endP,Math.pow(Cp,1.6));
       var sw=1-zz*.85;cam.position.x+=-st.x*.09*sw;cam.position.y+=st.y*.045*sw;
-      var k=Math.pow(z,2);cam.aspect=IW/IH;
-      cam.setViewOffset(IW,IH,v[0]*(1-k)+(IW*.5-v[2]*.5)*k,v[1]*(1-k)+(IH*.5-v[3]*.5)*k,v[2],v[3]);
-      var fwd=new T.Vector3(0,0,-1),toDoor=HW.doorC.clone().sub(cam.position).normalize();
+      var k=Math.min(1,Math.pow(A,1.6)*1.1);cam.aspect=IW/IH;
+      var zf=1-.5*Math.pow(A,1.3)*(1-Cp),vw=v[2]*zf,vh2=v[3]*zf;cam.setViewOffset(IW,IH,(v[0]+v[2]*.5)*(1-k)+IW*.5*k-vw*.5,(v[1]+v[3]*.5)*(1-k)+IH*.5*k-vh2*.5,vw,vh2);
+      var fwd=new T.Vector3(0,0,-1),toDoor=HW.doorC.clone().add(new T.Vector3(0,.2*(1-Cp),0)).sub(cam.position).normalize();
       cam.lookAt(cam.position.clone().add(fwd.lerp(toDoor,k)));cam.updateMatrixWorld();cam.updateProjectionMatrix();
       var dusk=1-n;
-      hemi.intensity=.92*dusk+.62*n;hemi.color.setRGB(dusk+.6*n,.94*dusk+.68*n,.86*dusk+n);hemi.groundColor.setRGB(.42*dusk+.16*n,.4*dusk+.18*n,.25*dusk+.26*n);
-      sun.intensity=.5*dusk;sun.position.copy(houseG.position).add(SUN);sun.target.position.copy(houseG.position);
+      hemi.intensity=.6*dusk+.42*n;hemi.color.setRGB(dusk+.42*n,.9*dusk+.5*n,.78*dusk+.85*n);hemi.groundColor.setRGB(.45*dusk+.1*n,.4*dusk+.13*n,.26*dusk+.2*n);
+      sun.intensity=.95*dusk+.3*n;sun.color.setRGB(dusk+.55*n,.78*dusk+.65*n,.52*dusk+1*n);sun.position.copy(houseG.position).add(SUN);sun.target.position.copy(houseG.position);rimL.intensity=.4*dusk;rimL.position.copy(houseG.position).add(new T.Vector3(2.5,2,-3));rimL.target.position.copy(houseG.position);
       var win=Math.min(1,(H.glow||0)/.6),flick=.92+.08*Math.sin(t*7.1)*Math.sin(t*3.3);
-      hmat.emissiveIntensity=win*1.1*flick;if(hmat.userData.sh)hmat.userData.sh.uniforms.uTint.value.set(1.03*dusk+.95*n,.99*dusk+.97*n,.93*dusk+1.05*n);
+      hmat.emissiveIntensity=win*1.6*flick;if(hmat.userData.sh)hmat.userData.sh.uniforms.uTint.value.set(1.03*dusk+.95*n,.99*dusk+.97*n,.93*dusk+1.05*n);
       if(dirty&&ptr){dirty=false;mouse.set(ptr[0]*2-1,-ptr[1]*2+1);ray.setFromCamera(mouse,cam);var hit=ray.intersectObjects([terr,houseG.children[0]],false);curW=hit.length?hit[0].point.clone().addScaledVector(ray.ray.direction,-.25).add(new T.Vector3(0,.12,0)):curW}
       curA+=((ptr&&curW?1:0)-curA)*.12;
       var spec=[
-        [HW.winL.clone().add(new T.Vector3(0,-.15,0)).add(out(new T.Vector3(0,0,1),.7)),[1,.62,.28],.8*win*flick,1.8],
-        [HW.winR.clone().add(new T.Vector3(0,-.15,0)).add(out(new T.Vector3(0,0,1),.7)),[1,.62,.28],.8*win*flick,1.8],
-        [HW.lant.clone().add(out(new T.Vector3(0,0,1),.12)),[1,.7,.35],win*(.9+.1*Math.sin(t*11)),.9],
-        [HW.doorC.clone().add(out(new T.Vector3(0,0,1),.5)),[1,.74,.42],open*3.2,2.8],
+        [HW.winL.clone().add(new T.Vector3(0,-.08,0)).add(out(new T.Vector3(0,0,1),.28)),[1,.6,.26],1.25*win*flick,1.25],
+        [HW.winR.clone().add(new T.Vector3(0,-.08,0)).add(out(new T.Vector3(0,0,1),.28)),[1,.6,.26],1.25*win*flick,1.25],
+        [HW.lant.clone().add(out(new T.Vector3(0,0,1),.1)),[1,.7,.35],1.3*win*(.9+.1*Math.sin(t*11)),1.0],
+        [HW.door.clone().add(new T.Vector3(0,.18,0)).add(out(new T.Vector3(0,0,1),.45)),[1,.74,.42],open*1.3,2.0],
         [curW||new T.Vector3(0,-99,0),[1,.8,.5],curA*(.35+.75*n),1.25],
         [HW.door.clone().add(new T.Vector3(.6,.25,.9)),[.9,.95,.5],.35*(.25+.75*n)*(.5+.5*Math.sin(t*1.7)),.8]];
       var U=terr.material.uniforms;
       for(var i=0;i<NL;i++){var s=spec[i];lights[i].position.copy(s[0]);lights[i].color.setRGB(s[1][0],s[1][1],s[1][2]);lights[i].intensity=s[2];lights[i].distance=s[3];
         U.uLP.value[i].set(s[0].x,s[0].y,s[0].z,s[3]);U.uLC.value[i].set(s[1][0]*s[2],s[1][1]*s[2],s[1][2]*s[2],0)}
-      U.uTop.value.setRGB((223+(36-223)*n)/255,(189+(55-189)*n)/255,(173+(88-173)*n)/255);hr.setClearColor(U.uTop.value);U.uNight.value=n;U.uT.value=t;
+      U.uTop.value.setRGB((223+(36-223)*n)/255,(189+(55-189)*n)/255,(173+(88-173)*n)/255);hr.setClearColor(U.uTop.value);U.uNight.value=n;U.uT.value=t;U.uNear.value=n*A*.85;
+      doorPivot.rotation.y=O*1.95;imat.uniforms.uI.value=O;imat.uniforms.uT.value=t;bmat.uniforms.uA.value=O*.6*(1-Cp*.5);dustM.uniforms.uA.value=O;dustM.uniforms.uT.value=t;dustM.uniforms.uPx.value=dpr*Hh/900;
       var Ld=SUN.clone().normalize(),gy=HW.door.y+.005;
       shadowM.matrix.multiplyMatrices(new T.Matrix4().set(1,-Ld.x/Ld.y,0,Ld.x/Ld.y*gy,0,0,0,gy,0,-Ld.z/Ld.y,1,Ld.z/Ld.y*gy,0,0,0,1),houseG.matrixWorld);
       shadowM.material.opacity=.22*dusk;contact.material.uniforms.uA.value=.42*dusk+.3*n;
@@ -612,7 +645,7 @@ footer a{color:#fff;text-decoration:none}
       mBright.uniforms.t.value=rtS.texture;mBright.uniforms.uTh.value=.8-.22*n;pass(mBright,rtA);
       for(var it=0;it<2;it++){mBlur.uniforms.t.value=rtA.texture;mBlur.uniforms.uD.value.set(1.6/rtA.width,0);pass(mBlur,rtB);mBlur.uniforms.t.value=rtB.texture;mBlur.uniforms.uD.value.set(0,1.6/rtA.height);pass(mBlur,rtA)}
       var src=(n<.5?new T.Vector3(-12,6,-60):HW.doorC.clone()).project(cam);mRay.uniforms.uP.value.set(src.x*.5+.5,src.y*.5+.5);mRay.uniforms.t.value=rtA.texture;pass(mRay,rtR);
-      mComp.uniforms.tS.value=rtS.texture;mComp.uniforms.tB.value=rtA.texture;mComp.uniforms.tR.value=rtR.texture;mComp.uniforms.uBloom.value=.3+.3*n+open*.4;mComp.uniforms.uRay.value=.18*dusk+.22*n+open*.25;mComp.uniforms.uNight.value=n;
+      mComp.uniforms.tS.value=rtS.texture;mComp.uniforms.tB.value=rtA.texture;mComp.uniforms.tR.value=rtR.texture;mComp.uniforms.uBloom.value=.3+.3*n+O*.15+Cp*.5;mComp.uniforms.uRay.value=.18*dusk+.22*n+O*.12;mComp.uniforms.uNight.value=n;
       pass(mComp,null);
       // 門的光從真正的門口擴散
       var dp=HW.doorC.clone().project(cam),dl=document.getElementById('doorlight');if(dl){dl.style.setProperty('--dx',((dp.x*.5+.5)*W)+'px');dl.style.setProperty('--dy',((.5-dp.y*.5)*Hh)+'px')}
