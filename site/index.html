@@ -332,7 +332,7 @@ footer a{color:#fff;text-decoration:none}
   function drawWind(ctx,o,t){
     if(reduce)return;
     var layers=[];if(o.dusk>0.001)layers.push(['dusk',1]);if(o.dark>0.001)layers.push(['off',o.dusk>0.001?o.dark:1]);if(o.lit>0.001)layers.push(['night',o.lit]);
-    var gust=.7+.3*Math.sin(t*.27)*Math.sin(t*.11+1),step=small?6:4,sc=o.s||.5,TA=Math.min(4,1.7/sc)/1,GA=Math.min(14,5/sc);
+    var gust=.7+.3*Math.sin(t*.27)*Math.sin(t*.11+1),step=small?6:4,sc=o.s||.5,TA=Math.min(8,11/(6*sc)),GA=Math.min(30,6/sc);
     ctx.globalCompositeOperation='source-over';
     for(var R=0;R<WR.length;R++){var r=WR[R];
       if(r.kind==='sky'){for(var L=0;L<layers.length;L++){var im=r.img[layers[L][0]];if(!im)continue;ctx.globalAlpha=layers[L][1];ctx.drawImage(im,r.x+skyDx(0,t),r.y,r.w,r.h)}continue}
@@ -343,7 +343,7 @@ footer a{color:#fff;text-decoration:none}
         var cw=Math.ceil(OW/r.ch);
         for(var c=0;c<r.ch;c++){var cx=c*cw,ww=Math.min(cw,OW-cx)+(c<r.ch-1?2:0);if(ww<=0)continue;var gx=r.x+(cx+ww/2)/WS;
           for(var y=0;y<OH;y+=sp){var gy=r.y+y/WS,dx;
-            if(r.kind==='tree'){var hf=clamp((r.ay-gy)/(r.ay-r.y),0,1);hf=Math.pow(hf,1.2);dx=TA*r.amp*hf*gust*(.7*Math.sin(t*1.1+gx*.002)+.3*Math.sin(t*2.7+gy*.03+gx*.01))}
+            if(r.kind==='tree'){var hf=clamp((r.ay-gy)/(r.ay-r.y),0,1);hf=Math.pow(hf,1.2);dx=TA*r.amp*hf*gust*(.65*Math.sin(t*1.4+gx*.002)+.35*Math.sin(t*3.2+gy*.03+gx*.01))}
             else dx=GA*gust*(.6*Math.sin(t*1.8+gx*.006+gy*.02)+.4*Math.sin(t*3.1+gy*.05+gx*.013));
             var hh=Math.min(sp,OH-y);q.drawImage(im,cx,y,ww,hh,cx+dx*WS,y,ww,hh)}}}
       if(any){ctx.globalAlpha=1;ctx.drawImage(r.cv,r.x,r.y,r.w,r.h)}
