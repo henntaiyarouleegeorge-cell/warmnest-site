@@ -27,7 +27,8 @@ const T=[
 {n:'7 回憶・悲傷（更悲傷版）',d:'二胡像哽咽般的獨奏、低沉鋼琴、大提琴，弦樂湧上後崩落回一個音（約 50 拍、A 小調）',v:{a:[37.3,139.35],b:[26.0,129.8]}},
 {n:'8 回憶・悲傷（鋼琴和弦版）',d:'以第 7 首 B 版為方向：前段改成鋼琴持續的分解和弦與低音鋪底，二胡在上面啜泣',v:{a:[37.0,140.95],b:[23.2,125.85]}},
 {n:'9 戰鬥・情緒碎影',d:'撥弦低音像心跳、弦樂顫音、短促的二胡、悶鼓（約 100 拍，緊張但不恐怖）',v:{a:[23.9,97.6],b:[23.6,142.5]}},
-{n:'10 戰鬥・心結（BOSS）',d:'定音鼓與低音弦樂鋪底，二胡和大提琴輪流拉出掙扎的旋律（約 110 拍）',v:{a:[17.5,117.85],b:[30.6,100.4]}}];
+{n:'10 戰鬥・心結（BOSS）',d:'定音鼓與低音弦樂鋪底，二胡和大提琴輪流拉出掙扎的旋律（約 110 拍）',v:{a:[17.5,117.85],b:[30.6,100.4]}},
+{n:'11 主題曲・歌唱版〈老街上的那盞燈〉',d:'溫柔女聲＋鋼琴、二胡、吉他、弦樂（完整歌曲，不循環）',v:{a:null,b:null}}];
 let AC,cur=null,buf={};
 const XF=1.5;
 function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume();return AC}
@@ -73,7 +74,7 @@ function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%
 const Lw=document.getElementById('L');
 T.forEach((t,i)=>{const d=document.createElement('div');d.className='tr';d.innerHTML='<h2>'+t.n+'</h2><div class="d">'+t.d+'</div>';
  ['a','b'].forEach(k=>{const id='t'+(i+1)+k,lp=t.v[k];const v=document.createElement('div');v.className='v';
-  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1,t7b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
+  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1,t7b:1,t9b:1,t10b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
   const mk=(lab,mode)=>{const bt=document.createElement('button');bt.textContent=lab;bt.onclick=()=>play(id,mode,bt,st,bar.firstChild,lp&&lp[0],lp&&lp[1]);v.appendChild(bt)};
   mk('完整','full');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
   v.appendChild(bar);v.appendChild(st);d.appendChild(v)});Lw.appendChild(d)});
