@@ -71,7 +71,7 @@ function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%
 const Lw=document.getElementById('L');
 T.forEach((t,i)=>{const d=document.createElement('div');d.className='tr';d.innerHTML='<h2>'+t.n+'</h2><div class="d">'+t.d+'</div>';
  ['a','b'].forEach(k=>{const id='t'+(i+1)+k,lp=t.v[k];const v=document.createElement('div');v.className='v';
-  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
+  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1,t7b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
   const mk=(lab,mode)=>{const bt=document.createElement('button');bt.textContent=lab;bt.onclick=()=>play(id,mode,bt,st,bar.firstChild,lp&&lp[0],lp&&lp[1]);v.appendChild(bt)};
   mk('完整','full');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
   v.appendChild(bar);v.appendChild(st);d.appendChild(v)});Lw.appendChild(d)});
