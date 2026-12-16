@@ -23,7 +23,8 @@ const T=[
 {n:'3 回憶・騎樓',d:'音樂盒、吉他、大提琴、遠處的二胡',v:{a:[23.6,102.7],b:[30.3,114.6]}},
 {n:'4 倉庫探索',d:'大提琴、稀疏鋼琴、豎琴泛音、悶鼓心跳',v:{a:[39.9,135.85],b:[16.4,112.45]}},
 {n:'5 結尾',d:'鋼琴→二胡→弦樂推高→回到鋼琴（不循環）',v:{a:null,b:null}},
-{n:'6 回憶・悲傷',d:'鋼琴獨奏、二胡、大提琴，慢板小調（給回憶裡最難過的段落）',v:{a:[20.1,116.05],b:[31.3,127.45]}}];
+{n:'6 回憶・悲傷',d:'鋼琴獨奏、二胡、大提琴，慢板小調（給回憶裡最難過的段落）',v:{a:[20.1,116.05],b:[31.3,127.45]}},
+{n:'7 回憶・悲傷（更悲傷版）',d:'二胡像哽咽般的獨奏、低沉鋼琴、大提琴，弦樂湧上後崩落回一個音（約 50 拍、A 小調）',v:{a:[37.3,139.35],b:[26.0,129.8]}}];
 let AC,cur=null,buf={};
 const XF=1.5;
 function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume();return AC}
@@ -69,7 +70,7 @@ function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%
 const Lw=document.getElementById('L');
 T.forEach((t,i)=>{const d=document.createElement('div');d.className='tr';d.innerHTML='<h2>'+t.n+'</h2><div class="d">'+t.d+'</div>';
  ['a','b'].forEach(k=>{const id='t'+(i+1)+k,lp=t.v[k];const v=document.createElement('div');v.className='v';
-  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
+  v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
   const mk=(lab,mode)=>{const bt=document.createElement('button');bt.textContent=lab;bt.onclick=()=>play(id,mode,bt,st,bar.firstChild,lp&&lp[0],lp&&lp[1]);v.appendChild(bt)};
   mk('完整','full');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
   v.appendChild(bar);v.appendChild(st);d.appendChild(v)});Lw.appendChild(d)});
