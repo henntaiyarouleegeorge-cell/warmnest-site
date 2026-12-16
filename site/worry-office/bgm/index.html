@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet"><title>煩惱傾訴所・配樂試聽</title>
+<style>
+body{margin:0;background:#1d1712;color:#f3e6d0;font-family:"Noto Sans TC","PingFang TC",sans-serif;padding:16px 14px 60px}
+h1{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;font-size:22px;margin:4px 0 2px}p.s{opacity:.7;font-size:13px;margin:0 0 14px;line-height:1.5}
+.tr{background:#2b221a;border-radius:12px;padding:12px;margin:12px 0;box-shadow:0 0 0 1px #3d3024}
+.tr h2{font-size:16px;margin:0 0 4px}.tr .d{font-size:12px;opacity:.65;margin-bottom:8px}
+.v{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding-top:8px;border-top:1px dashed #44362a}
+.v b{width:34px;color:#ffcf7a}
+button{background:#4a3826;color:#f3e6d0;border:0;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit}
+button.on{background:#d9913c;color:#1d1712}
+.st{font-size:12px;opacity:.75;width:100%;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:#3d3024;border-radius:3px;width:100%;overflow:hidden}.bar i{display:block;height:100%;background:#d9913c;width:0}
+</style></head><body>
+<h1>煩惱傾訴所・配樂試聽</h1>
+<p class="s">每首兩個版本（A／B）。<b>「完整」可以鎖屏繼續播</b>，播完會自動接下一首；請用 Safari 開這個網址（在 App 裡開的話鎖屏會停）。「完整」＝原曲聽一次；「循環」＝遊戲裡實際的播法：前奏放一次，之後無縫重複。按「聽接縫」會直接跳到循環接回去的前 8 秒，聽聽接得順不順。</p>
+<p class="s"><a href="../" style="color:#ffcf7a">← 煩惱傾訴所 介紹頁</a></p>
+<div id="L"></div>
+<script>
+const T=[
+{n:'1 標題主題曲',d:'鋼琴開場、二胡主旋律、吉他與弦樂',v:{a:[17.0,99.25],b:[11.2,161.65]}},
+{n:'2 店裡日常',d:'尼龍弦吉他、鋼琴、刷鼓、鐵琴',v:{a:[28.0,139.65],b:[39.6,129.6]}},
+{n:'3 回憶・騎樓',d:'音樂盒、吉他、大提琴、遠處的二胡',v:{a:[23.6,102.7],b:[30.3,114.6]}},
+{n:'4 倉庫探索',d:'大提琴、稀疏鋼琴、豎琴泛音、悶鼓心跳',v:{a:[39.9,135.85],b:[16.4,112.45]}},
+{n:'5 結尾',d:'鋼琴→二胡→弦樂推高→回到鋼琴（不循環）',v:{a:null,b:null}}];
+let AC,cur=null,buf={};
+const XF=1.5;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume();return AC}
+async function get(id){if(buf[id])return buf[id];const r=await fetch('a/'+id+'.mp3');const b=await ac().decodeAudioData(await r.arrayBuffer());return buf[id]=b}
+function loopBuf(b,A,B){const sr=b.sampleRate,ia=Math.round(A*sr),ib=Math.round(B*sr),nx=Math.round(XF*sr),L=ib-ia;
+ const o=AC.createBuffer(b.numberOfChannels,L,sr);
+ for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);d.set(s.subarray(ia,ib));
+  for(let i=0;i<nx;i++){const f=i/nx;d[i]=s[ib+i]*(1-f)+s[ia+i]*f}}
+ return o}
+function stop(){if(cur){cur.src.forEach(s=>{try{s.stop()}catch(e){}});cur.btn&&cur.btn.classList.remove('on');cancelAnimationFrame(cur.raf);cur=null}}
+const AU=new Audio();AU.preload='auto';let auCur=null;
+const ORDER=[];
+function stopAU(){AU.pause();if(auCur){auCur.btn.classList.remove('on');auCur=null}}
+function playFull(id,btn,stEl,barEl){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(auCur&&auCur.btn===btn){stopAU();stEl.textContent='已停止';return}
+ stop();stopAU();AU.src='a/'+id+'.mp3';AU.play();btn.classList.add('on');auCur={id,btn,stEl,barEl};
+ const t=TT[id];if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Warm Nest Games',album:'煩惱傾訴所・配樂候選'});
+  navigator.mediaSession.setActionHandler('nexttrack',()=>next(1));navigator.mediaSession.setActionHandler('previoustrack',()=>next(-1))}}
+function next(d){if(!auCur)return;const i=ORDER.findIndex(o=>o.id===auCur.id);const o=ORDER[(i+d+ORDER.length)%ORDER.length];playFull(o.id,o.btn,o.st,o.bar)}
+AU.addEventListener('ended',()=>next(1));
+AU.addEventListener('timeupdate',()=>{if(!auCur)return;const d=AU.duration||1;auCur.stEl.textContent=fmt(AU.currentTime)+' / '+fmt(d);auCur.barEl.style.width=(AU.currentTime/d*100)+'%'});
+const TT={};
+async function play(id,mode,btn,stEl,barEl,A,B){
+ if(mode=='full'){playFull(id,btn,stEl,barEl);return}
+ stopAU();
+ if(cur&&cur.btn===btn){stop();stEl.textContent='已停止';return}
+ stop();stEl.textContent='載入中…';const b=await get(id);ac();
+ const t0=AC.currentTime+0.05,src=[];let info;
+ if(mode=='full'){const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(t0);src.push(s);info={len:b.duration,from:0}}
+ else{const lb=loopBuf(b,A,B);let off=0;
+  if(mode=='seam'){off=lb.duration-8}
+  if(mode=='loop'){const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(t0,0,A);src.push(s)}
+  const l=AC.createBufferSource();l.buffer=lb;l.loop=true;l.connect(AC.destination);
+  const start=mode=='loop'?t0+A:t0;l.start(start,off);src.push(l);info={A,L:lb.duration,start,off,mode}}
+ btn.classList.add('on');cur={src,btn};
+ const tick=()=>{if(!cur)return;const e=AC.currentTime-t0;let txt,p;
+  if(mode=='full'){p=e/info.len;txt=fmt(e)+' / '+fmt(info.len);if(e>info.len){stop();return}}
+  else if(AC.currentTime<info.start){p=e/(info.A+info.L);txt='前奏 '+fmt(e)}
+  else{const le=(AC.currentTime-info.start+info.off);const k=Math.floor(le/info.L),q=le%info.L;p=q/info.L;txt='循環第 '+(k+1)+' 圈 '+fmt(q)+' / '+fmt(info.L)+(q<3&&le>3?'　←剛接回來':'')}
+  stEl.textContent=txt;barEl.style.width=(p*100)+'%';cur.raf=requestAnimationFrame(tick)};tick()}
+function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+const Lw=document.getElementById('L');
+T.forEach((t,i)=>{const d=document.createElement('div');d.className='tr';d.innerHTML='<h2>'+t.n+'</h2><div class="d">'+t.d+'</div>';
+ ['a','b'].forEach(k=>{const id='t'+(i+1)+k,lp=t.v[k];const v=document.createElement('div');v.className='v';
+  v.innerHTML='<b>'+k.toUpperCase()+'</b>';const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
+  const mk=(lab,mode)=>{const bt=document.createElement('button');bt.textContent=lab;bt.onclick=()=>play(id,mode,bt,st,bar.firstChild,lp&&lp[0],lp&&lp[1]);v.appendChild(bt)};
+  mk('完整','full');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
+  v.appendChild(bar);v.appendChild(st);d.appendChild(v)});Lw.appendChild(d)});
+</script></body></html>

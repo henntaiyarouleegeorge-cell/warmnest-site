@@ -1,5 +1,87 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>煩惱傾訴所 · Warm Nest Games</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>煩惱傾訴所・老街上的那盞燈 | Warm Nest Games</title><meta name="description" content="台灣老街上，一間由柑仔店改成的小小傾訴所。聽客人說煩惱，走進他們的回憶，陪他們找回真正想聽到的那句話。像素風療癒劇情推理遊戲，開發中。">
+<meta property="og:title" content="煩惱傾訴所・老街上的那盞燈"><meta property="og:description" content="台灣老街上，一間由柑仔店改成的小小傾訴所。聽客人說煩惱，走進他們的回憶，陪他們找回真正想聽到的那句話。像素風療癒劇情推理遊戲，開發中。"><meta property="og:image" content="https://warmnestgames.com/worry-office/assets/cover.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="zh-Hant" href="https://warmnestgames.com/worry-office/"><link rel="alternate" hreflang="en" href="https://warmnestgames.com/worry-office/en/"><link rel="alternate" hreflang="ja" href="https://warmnestgames.com/worry-office/ja/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4EA;color:#3B2A20;font-family:"Noto Sans TC",sans-serif;text-align:center}h1{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;font-size:40px;margin:0 0 8px}a{color:#D9774B}</style>
-<!-- 佔位頁：此資料夾由負責「煩惱傾訴所」的開發者放入正式介紹頁（index.html 中文 / en / ja / assets） -->
-<div><h1>煩惱傾訴所</h1><p>介紹頁即將公開</p><p><a href="/">回到 Warm Nest Games</a></p></div>
+<style>
+:root{--bg:#FBF4EA;--ink:#3B2A20;--mut:#7A6455;--acc:#D9774B;--deep:#2A1A12;--card:#FFFDF8;--line:#EADBC6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",sans-serif;line-height:1.85;-webkit-text-size-adjust:100%}
+h1,h2,h3,.hf{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400}
+a{color:var(--acc)}img{max-width:100%;display:block}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(251,244,234,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .home{font-family:Huninn,"Noto Sans TC",sans-serif;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.top nav{display:flex;gap:16px;overflow-x:auto;flex:1;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}
+.top nav a{color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}.top nav a:hover{color:var(--acc)}
+.lang{display:flex;gap:4px}.lang a{font-size:13px;padding:3px 8px;border-radius:99px;text-decoration:none;color:var(--mut);border:1px solid var(--line)}.lang a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{position:relative;background:var(--deep);overflow:hidden}
+.hero img{width:100%;height:auto;aspect-ratio:16/9;max-height:82vh;object-fit:cover;object-position:30% 50%}
+.hero .glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 72% 60%,rgba(255,190,110,.18),transparent 70%);pointer-events:none;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.intro{background:linear-gradient(var(--deep),#3a2418);color:#FBE9CF;text-align:center;padding:34px 20px 46px}
+.intro h1{font-size:clamp(34px,6vw,54px);margin:0;letter-spacing:.06em}
+.intro .sub{font-family:Huninn,"Noto Sans TC",sans-serif;color:#FFD9A6;font-size:clamp(17px,2.6vw,22px);margin:2px 0 14px}
+.badge{display:inline-block;font-size:13px;padding:3px 12px;border-radius:99px;background:#F2A65A;color:var(--deep);margin-bottom:16px}
+.intro .tag{max-width:640px;margin:0 auto 22px;font-size:16px;opacity:.92}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;border:1px solid #F2A65A;background:transparent;color:#FFD9A6;padding:9px 18px;border-radius:99px;cursor:pointer}
+.btn.on{background:#F2A65A;color:var(--deep)}
+.btn i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+section{max-width:1040px;margin:0 auto;padding:64px 20px 8px}
+section>h2{font-size:clamp(26px,4vw,34px);line-height:1.35;margin:0 0 22px;display:flex;align-items:center;gap:12px}
+section>h2:before{content:"";width:12px;height:12px;border-radius:50%;background:#F2A65A;box-shadow:0 0 12px #F2A65A}
+.about p{font-size:17px;max-width:760px;margin:0 0 16px}
+.how{display:grid;gap:22px}
+.step{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step:nth-child(even) .ph{order:2}
+.step .ph img{border-radius:12px;width:100%;cursor:zoom-in}
+.step .n{font-family:Huninn,"Noto Sans TC",sans-serif;color:var(--acc);font-size:15px}
+.step h3{font-size:24px;margin:0 0 6px}.step p{margin:0;color:#5A4536}
+.keep{margin:24px 0 0;padding:18px 22px;border-radius:16px;background:#F5E6D3;color:#5A4536;font-size:16px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.gal figcaption{font-size:14px;color:var(--mut);padding:9px 13px 11px;line-height:1.6}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.cc .pic{height:330px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.cc .pic img{height:100%;width:auto;object-fit:contain}
+.cc.main .pic img{height:118%;object-fit:cover;object-position:top;align-self:flex-start}
+.cc .tx{padding:14px 16px 18px}
+.cc h3{font-size:24px;margin:0;line-height:1.3}.cc h3 small{font-family:"Noto Sans TC",sans-serif;font-size:13px;color:var(--mut);margin-left:8px}
+.cc .role{font-size:13px;color:var(--acc);margin:2px 0 8px}.cc p{margin:0;font-size:15px;color:#5A4536;line-height:1.75}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 22px}
+.st div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}.st div:last-child{border:0}
+.st b{font-weight:700;color:var(--mut);font-size:15px}
+.stn{color:var(--mut);margin:14px 2px 0}
+footer{text-align:center;padding:70px 20px 40px;color:var(--mut);font-size:14px}
+footer a{font-family:Huninn,"Noto Sans TC",sans-serif;font-size:16px;display:inline-block;margin-bottom:10px}
+#lb{position:fixed;inset:0;background:rgba(20,12,8,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-height:90vh;border-radius:10px}
+@media(max-width:720px){.step{grid-template-columns:1fr}.step:nth-child(even) .ph{order:0}.top{padding:8px 12px;gap:10px}.top .home{display:none}.st div{grid-template-columns:1fr;gap:2px}section{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){.hero .glow{animation:none}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="top"><a class="home" href="../">Warm Nest Games</a><nav><a href="#about">簡介</a><a href="#how">怎麼玩</a><a href="#shots">遊戲畫面</a><a href="#chars">角色</a><a href="#release">上架狀態</a></nav><div class="lang"><a href="" class="on">中文</a><a href="en/">EN</a><a href="ja/">日本語</a></div></header>
+<div class="hero"><img src="assets/hero.webp" alt="煩惱傾訴所・老街上的那盞燈" width="1920" height="1080"><div class="glow"></div></div>
+<div class="intro"><h1>煩惱傾訴所</h1><div class="sub">老街上的那盞燈</div><span class="badge">開發中</span><p class="tag">只有心裡卡著煩惱的人，才會在傍晚注意到——老街上那盞還亮著的燈。</p>
+<button class="btn" id="mus" type="button"><i></i><span>播放主題曲</span></button></div>
+<section id="about" class="about"><h2>推開那扇門之前</h2><p>台灣一條老街上，有一間由柑仔店改成的小小傾訴所。店主露娜總是笑著泡一杯熱茶，聽每一位推門進來的客人，說說放在心裡很久的事。</p><p>喝下那杯「回憶之茶」，客人會把回憶借給她看。你將跟著露娜走進他們的過去，找出被忽略、被誤會、或一直不敢面對的那一塊，陪他們拼出真正想聽到的那句話。</p><p>溫暖、懷舊、帶一點感傷的像素風劇情推理遊戲。故事會碰觸失去與遺憾，但每一章的結尾，都會留一點光。</p></section>
+<section id="how"><h2>怎麼玩</h2><div class="how"><div class="step"><div class="ph"><img src="assets/s3.webp" alt="傾聽" loading="lazy" data-z></div><div><div class="n">01</div><h3>傾聽</h3><p>客人坐下來，說出表面上的煩惱。用對話選項慢慢追問，留意他沒說出口的話。</p></div></div><div class="step"><div class="ph"><img src="assets/s4.webp" alt="走進回憶" loading="lazy" data-z></div><div><div class="n">02</div><h3>走進回憶</h3><p>一杯熱茶的蒸氣，帶你走進客人的回憶。提著小燈籠照亮被迷霧籠罩的場景，收集線索卡，解開纏住客人的「心結」。過去不能改變，但被忽略的真相找得回來。</p></div></div><div class="step"><div class="ph"><img src="assets/s6.webp" alt="拼湊答案" loading="lazy" data-z></div><div><div class="n">03</div><h3>拼湊答案</h3><p>回到傾訴所，把線索卡和客人的個性組合起來，說出他現在最需要聽到的話。沒有分數，只看客人的信任與心情；同一個煩惱，不只一種好結局。</p></div></div></div><p class="keep">客人離開前留下的紀念品，會一件件擺上傾訴所的架子；而每段故事結束後，店裡也會悄悄多出一樣東西——和露娜自己有關的東西。</p></section>
+<section id="shots"><h2>遊戲畫面</h2><div class="gal"><figure data-z data-src="assets/s1.webp"><img src="assets/s1.webp" alt="傍晚的老街，一位猶豫著要不要進門的客人" loading="lazy"><figcaption>傍晚的老街，一位猶豫著要不要進門的客人</figcaption></figure><figure data-z data-src="assets/s2.webp"><img src="assets/s2.webp" alt="先泡一杯熱茶" loading="lazy"><figcaption>先泡一杯熱茶</figcaption></figure><figure data-z data-src="assets/s3.webp"><img src="assets/s3.webp" alt="坐下來，慢慢說" loading="lazy"><figcaption>坐下來，慢慢說</figcaption></figure><figure data-z data-src="assets/s4.webp"><img src="assets/s4.webp" alt="回憶裡的雨夜，和躲在暗處的情緒碎影" loading="lazy"><figcaption>回憶裡的雨夜，和躲在暗處的情緒碎影</figcaption></figure><figure data-z data-src="assets/s5.webp"><img src="assets/s5.webp" alt="纏在記憶深處的心結" loading="lazy"><figcaption>纏在記憶深處的心結</figcaption></figure><figure data-z data-src="assets/s6.webp"><img src="assets/s6.webp" alt="線索都找齊的時候" loading="lazy"><figcaption>線索都找齊的時候</figcaption></figure></div></section>
+<section id="chars"><h2>角色</h2><div class="chars"><div class="cc main"><div class="pic" style="background:#E2E4EA"><img src="assets/c_luna.webp" alt="露娜" loading="lazy"></div><div class="tx"><h3>露娜<small>Luna</small></h3><div class="role">傾訴所的店主</div><p>溫柔又很會讀人，客人沒說出口的情緒，她都感覺得到。嘴角天生上揚，總是在笑。怕打雷，緊張的時候會摸摸右側的頭髮。身上那件大了好幾號的舊針織外套，好像藏著什麼故事。</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="assets/c_ama.webp" alt="林阿嬤" loading="lazy"></div><div class="tx"><h3>林阿嬤<small>Grandma Lin</small></h3><div class="role">序章</div><p>傾訴所的房東，把阿公留下的柑仔店便宜租給露娜。阿公走後，她一直沒辦法收拾他的東西。</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="assets/c_ren.webp" alt="吳家仁" loading="lazy"></div><div class="tx"><h3>吳家仁<small>Ren</small></h3><div class="role">第一章《木紋裡的年輪》</div><p>28 歲的工程師。想辭職轉行，卻怎麼也不知道該怎麼跟爸爸開口。</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="assets/c_mina.webp" alt="許美奈" loading="lazy"></div><div class="tx"><h3>許美奈<small>Mina</small></h3><div class="role">第二章《沒點開的那則訊息》</div><p>大學生。從國中就形影不離的好朋友，三個禮拜前突然不回訊息了。是不是自己哪裡做錯了？</p></div></div></div></section>
+<section id="release"><h2>上架狀態</h2><div class="st"><div><b>狀態</b><span>開發中，序章試玩版製作中</span></div><div><b>語言</b><span>繁體中文・English・日本語</span></div><div><b>平台</b><span>確定後會在這裡公布</span></div></div><p class="stn">想第一時間知道消息，歡迎常回來看看這盞燈。</p></section>
+<footer><a href="../">← 回到 Warm Nest Games</a><div>© Warm Nest Games・台灣獨立遊戲工作室</div></footer>
+<div id="lb" role="dialog" aria-label="關閉"><img alt=""></div>
+<script>
+(function(){var lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('[data-z]').forEach(function(e){e.addEventListener('click',function(){li.src=e.dataset.src||e.src;lb.classList.add('on')})});
+lb.addEventListener('click',function(){lb.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+var b=document.getElementById('mus'),t=b.querySelector('span'),a=null,ON='播放主題曲',OFF='暫停主題曲';
+b.addEventListener('click',function(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!a){a=new Audio('bgm/a/t1a.mp3');a.loop=true;a.volume=.7;
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'煩惱傾訴所・老街上的那盞燈',artist:'Warm Nest Games',album:'煩惱傾訴所',artwork:[{src:'assets/cover.webp',sizes:'1600x1000',type:'image/webp'}]})}
+ if(a.paused){a.play();b.classList.add('on');t.textContent=OFF}else{a.pause();b.classList.remove('on');t.textContent=ON}});
+})();
+</script></body></html>

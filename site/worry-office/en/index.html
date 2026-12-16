@@ -1,5 +1,87 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>煩惱傾訴所 · Warm Nest Games</title>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4EA;color:#3B2A20;font-family:"Noto Sans TC",sans-serif;text-align:center}h1{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;font-size:40px;margin:0 0 8px}a{color:#D9774B}</style>
-<!-- 佔位頁：此資料夾由負責「煩惱傾訴所」的開發者放入正式介紹頁（index.html 中文 / en / ja / assets） -->
-<div><h1>煩惱傾訴所</h1><p>介紹頁即將公開</p><p><a href="/">回到 Warm Nest Games</a></p></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Worry Office — A Lamp on the Old Street | Warm Nest Games</title><meta name="description" content="On an old street in Taiwan, a tiny shop where people come to share their worries. Listen, step into their memories, and help them find the words they truly need. A cozy pixel-art narrative mystery, in development.">
+<meta property="og:title" content="Worry Office・A Lamp on the Old Street"><meta property="og:description" content="On an old street in Taiwan, a tiny shop where people come to share their worries. Listen, step into their memories, and help them find the words they truly need. A cozy pixel-art narrative mystery, in development."><meta property="og:image" content="https://warmnestgames.com/worry-office/assets/cover.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="zh-Hant" href="https://warmnestgames.com/worry-office/"><link rel="alternate" hreflang="en" href="https://warmnestgames.com/worry-office/en/"><link rel="alternate" hreflang="ja" href="https://warmnestgames.com/worry-office/ja/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF4EA;--ink:#3B2A20;--mut:#7A6455;--acc:#D9774B;--deep:#2A1A12;--card:#FFFDF8;--line:#EADBC6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans","Noto Sans TC",sans-serif;line-height:1.85;-webkit-text-size-adjust:100%}
+h1,h2,h3,.hf{font-family:Huninn,"Noto Sans","Noto Sans TC",sans-serif;font-weight:400}
+a{color:var(--acc)}img{max-width:100%;display:block}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(251,244,234,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .home{font-family:Huninn,"Noto Sans","Noto Sans TC",sans-serif;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.top nav{display:flex;gap:16px;overflow-x:auto;flex:1;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}
+.top nav a{color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}.top nav a:hover{color:var(--acc)}
+.lang{display:flex;gap:4px}.lang a{font-size:13px;padding:3px 8px;border-radius:99px;text-decoration:none;color:var(--mut);border:1px solid var(--line)}.lang a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{position:relative;background:var(--deep);overflow:hidden}
+.hero img{width:100%;height:auto;aspect-ratio:16/9;max-height:82vh;object-fit:cover;object-position:30% 50%}
+.hero .glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 72% 60%,rgba(255,190,110,.18),transparent 70%);pointer-events:none;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.intro{background:linear-gradient(var(--deep),#3a2418);color:#FBE9CF;text-align:center;padding:34px 20px 46px}
+.intro h1{font-size:clamp(34px,6vw,54px);margin:0;letter-spacing:.06em}
+.intro .sub{font-family:Huninn,"Noto Sans","Noto Sans TC",sans-serif;color:#FFD9A6;font-size:clamp(17px,2.6vw,22px);margin:2px 0 14px}
+.badge{display:inline-block;font-size:13px;padding:3px 12px;border-radius:99px;background:#F2A65A;color:var(--deep);margin-bottom:16px}
+.intro .tag{max-width:640px;margin:0 auto 22px;font-size:16px;opacity:.92}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;border:1px solid #F2A65A;background:transparent;color:#FFD9A6;padding:9px 18px;border-radius:99px;cursor:pointer}
+.btn.on{background:#F2A65A;color:var(--deep)}
+.btn i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+section{max-width:1040px;margin:0 auto;padding:64px 20px 8px}
+section>h2{font-size:clamp(26px,4vw,34px);line-height:1.35;margin:0 0 22px;display:flex;align-items:center;gap:12px}
+section>h2:before{content:"";width:12px;height:12px;border-radius:50%;background:#F2A65A;box-shadow:0 0 12px #F2A65A}
+.about p{font-size:17px;max-width:760px;margin:0 0 16px}
+.how{display:grid;gap:22px}
+.step{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step:nth-child(even) .ph{order:2}
+.step .ph img{border-radius:12px;width:100%;cursor:zoom-in}
+.step .n{font-family:Huninn,"Noto Sans","Noto Sans TC",sans-serif;color:var(--acc);font-size:15px}
+.step h3{font-size:24px;margin:0 0 6px}.step p{margin:0;color:#5A4536}
+.keep{margin:24px 0 0;padding:18px 22px;border-radius:16px;background:#F5E6D3;color:#5A4536;font-size:16px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.gal figcaption{font-size:14px;color:var(--mut);padding:9px 13px 11px;line-height:1.6}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.cc .pic{height:330px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.cc .pic img{height:100%;width:auto;object-fit:contain}
+.cc.main .pic img{height:118%;object-fit:cover;object-position:top;align-self:flex-start}
+.cc .tx{padding:14px 16px 18px}
+.cc h3{font-size:24px;margin:0;line-height:1.3}.cc h3 small{font-family:"Noto Sans","Noto Sans TC",sans-serif;font-size:13px;color:var(--mut);margin-left:8px}
+.cc .role{font-size:13px;color:var(--acc);margin:2px 0 8px}.cc p{margin:0;font-size:15px;color:#5A4536;line-height:1.75}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 22px}
+.st div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}.st div:last-child{border:0}
+.st b{font-weight:700;color:var(--mut);font-size:15px}
+.stn{color:var(--mut);margin:14px 2px 0}
+footer{text-align:center;padding:70px 20px 40px;color:var(--mut);font-size:14px}
+footer a{font-family:Huninn,"Noto Sans","Noto Sans TC",sans-serif;font-size:16px;display:inline-block;margin-bottom:10px}
+#lb{position:fixed;inset:0;background:rgba(20,12,8,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-height:90vh;border-radius:10px}
+@media(max-width:720px){.step{grid-template-columns:1fr}.step:nth-child(even) .ph{order:0}.top{padding:8px 12px;gap:10px}.top .home{display:none}.st div{grid-template-columns:1fr;gap:2px}section{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){.hero .glow{animation:none}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="top"><a class="home" href="../../">Warm Nest Games</a><nav><a href="#about">About</a><a href="#how">How to Play</a><a href="#shots">Screenshots</a><a href="#chars">Characters</a><a href="#release">Release</a></nav><div class="lang"><a href="../">中文</a><a href="../en/" class="on">EN</a><a href="../ja/">日本語</a></div></header>
+<div class="hero"><img src="../assets/hero.webp" alt="Worry Office・A Lamp on the Old Street" width="1920" height="1080"><div class="glow"></div></div>
+<div class="intro"><h1>Worry Office</h1><div class="sub">A Lamp on the Old Street</div><span class="badge">In development</span><p class="tag">Only those carrying a worry they can’t put down ever notice it at dusk — a lamp still glowing on the old street.</p>
+<button class="btn" id="mus" type="button"><i></i><span>Play main theme</span></button></div>
+<section id="about" class="about"><h2>Before you push open the door</h2><p>On an old street in Taiwan, a neighborhood corner shop has been turned into a tiny place for sharing worries. Its keeper, Luna, always greets visitors with a smile and a warm cup of tea, and listens to whatever they’ve been carrying for far too long.</p><p>One sip of her “Memory Tea” and a guest lends Luna their memories. You follow her into their past to find the piece they overlooked, misunderstood, or never dared to face — and help them put together the words they truly need to hear.</p><p>A warm, nostalgic, gently bittersweet pixel-art narrative mystery. The stories touch on loss and regret, but every chapter ends with a little light.</p></section>
+<section id="how"><h2>How to Play</h2><div class="how"><div class="step"><div class="ph"><img src="../assets/s3.webp" alt="Listen" loading="lazy" data-z></div><div><div class="n">01</div><h3>Listen</h3><p>A guest sits down and shares the worry on the surface. Ask gentle questions and notice what they leave unsaid.</p></div></div><div class="step"><div class="ph"><img src="../assets/s4.webp" alt="Step into memories" loading="lazy" data-z></div><div><div class="n">02</div><h3>Step into memories</h3><p>The steam from a cup of tea carries you into the guest’s memories. Light your way through the fog with a small lantern, collect clue cards, and untangle the knot of feelings holding them back. The past can’t be changed — but the truths they missed can still be found.</p></div></div><div class="step"><div class="ph"><img src="../assets/s6.webp" alt="Piece it together" loading="lazy" data-z></div><div><div class="n">03</div><h3>Piece it together</h3><p>Back at the shop, combine clue cards with what you know of the guest to say what they need to hear most. There’s no score — only their trust and how they feel, and more than one good ending to every worry.</p></div></div></div><p class="keep">Each guest leaves a keepsake behind, and the shelves slowly fill. After every story, something else quietly appears in the shop too — something that has to do with Luna herself.</p></section>
+<section id="shots"><h2>Screenshots</h2><div class="gal"><figure data-z data-src="../assets/s1.webp"><img src="../assets/s1.webp" alt="Dusk on the old street, and a guest unsure whether to step inside" loading="lazy"><figcaption>Dusk on the old street, and a guest unsure whether to step inside</figcaption></figure><figure data-z data-src="../assets/s2.webp"><img src="../assets/s2.webp" alt="First, a cup of hot tea" loading="lazy"><figcaption>First, a cup of hot tea</figcaption></figure><figure data-z data-src="../assets/s3.webp"><img src="../assets/s3.webp" alt="Sit down, and take your time" loading="lazy"><figcaption>Sit down, and take your time</figcaption></figure><figure data-z data-src="../assets/s4.webp"><img src="../assets/s4.webp" alt="A rainy night in memory, and the shadows of feelings hiding in the dark" loading="lazy"><figcaption>A rainy night in memory, and the shadows of feelings hiding in the dark</figcaption></figure><figure data-z data-src="../assets/s5.webp"><img src="../assets/s5.webp" alt="The knot tangled deep in a memory" loading="lazy"><figcaption>The knot tangled deep in a memory</figcaption></figure><figure data-z data-src="../assets/s6.webp"><img src="../assets/s6.webp" alt="When every clue falls into place" loading="lazy"><figcaption>When every clue falls into place</figcaption></figure></div></section>
+<section id="chars"><h2>Characters</h2><div class="chars"><div class="cc main"><div class="pic" style="background:#E2E4EA"><img src="../assets/c_luna.webp" alt="Luna" loading="lazy"></div><div class="tx"><h3>Luna<small>露娜</small></h3><div class="role">Keeper of the Worry Office</div><p>Gentle and perceptive, she can sense the feelings a guest never puts into words. Her lips curve into a natural smile, and she’s almost always smiling. She’s afraid of thunder and touches the hair on her right side when she’s nervous. The oversized old cardigan she wears seems to have a story of its own.</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="../assets/c_ama.webp" alt="Grandma Lin" loading="lazy"></div><div class="tx"><h3>Grandma Lin<small>林阿嬤</small></h3><div class="role">Prologue</div><p>The shop’s landlady, who rents her late husband’s corner store to Luna for next to nothing. Since he passed, she hasn’t been able to bring herself to sort through his things.</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="../assets/c_ren.webp" alt="Ren" loading="lazy"></div><div class="tx"><h3>Ren<small>吳家仁</small></h3><div class="role">Chapter 1 “Rings in the Wood Grain”</div><p>A 28-year-old engineer who wants to quit his job and change careers, but can’t find a way to tell his father.</p></div></div><div class="cc"><div class="pic" style="background:#F7F1E6"><img src="../assets/c_mina.webp" alt="Mina" loading="lazy"></div><div class="tx"><h3>Mina<small>許美奈</small></h3><div class="role">Chapter 2 “The Message She Never Opened”</div><p>A university student whose best friend since middle school suddenly stopped replying three weeks ago. Did she do something wrong?</p></div></div></div></section>
+<section id="release"><h2>Release</h2><div class="st"><div><b>Status</b><span>In development — prologue demo in progress</span></div><div><b>Languages</b><span>Traditional Chinese · English · Japanese</span></div><div><b>Platforms</b><span>To be announced here</span></div></div><p class="stn">Check back now and then — the lamp will be on.</p></section>
+<footer><a href="../../">← Back to Warm Nest Games</a><div>© Warm Nest Games · Independent game studio from Taiwan</div></footer>
+<div id="lb" role="dialog" aria-label="Close"><img alt=""></div>
+<script>
+(function(){var lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('[data-z]').forEach(function(e){e.addEventListener('click',function(){li.src=e.dataset.src||e.src;lb.classList.add('on')})});
+lb.addEventListener('click',function(){lb.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+var b=document.getElementById('mus'),t=b.querySelector('span'),a=null,ON='Play main theme',OFF='Pause main theme';
+b.addEventListener('click',function(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!a){a=new Audio('../bgm/a/t1a.mp3');a.loop=true;a.volume=.7;
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'Worry Office・A Lamp on the Old Street',artist:'Warm Nest Games',album:'Worry Office',artwork:[{src:'../assets/cover.webp',sizes:'1600x1000',type:'image/webp'}]})}
+ if(a.paused){a.play();b.classList.add('on');t.textContent=OFF}else{a.pause();b.classList.remove('on');t.textContent=ON}});
+})();
+</script></body></html>
