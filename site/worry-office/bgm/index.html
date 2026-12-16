@@ -43,10 +43,10 @@ function stop(){if(cur){cur.src.forEach(s=>{try{s.stop()}catch(e){}});cur.btn&&c
 const AU=new Audio();AU.preload='auto';let auCur=null;
 const ORDER=[];
 function stopAU(){AU.pause();if(auCur){auCur.btn.classList.remove('on');auCur=null}}
-function playFull(id,btn,stEl,barEl){
+function playFull(id,btn,stEl,barEl,rep){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  if(auCur&&auCur.btn===btn){stopAU();stEl.textContent='已停止';return}
- stop();stopAU();AU.src='a/'+id+'.mp3';AU.play();btn.classList.add('on');auCur={id,btn,stEl,barEl};
+ stop();stopAU();AU.src='a/'+id+'.mp3';AU.loop=!!rep;AU.play();btn.classList.add('on');auCur={id,btn,stEl,barEl};
  const t=TT[id];if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Warm Nest Games',album:'煩惱傾訴所・配樂候選'});
   navigator.mediaSession.setActionHandler('nexttrack',()=>next(1));navigator.mediaSession.setActionHandler('previoustrack',()=>next(-1))}}
 function next(d){if(!auCur)return;const i=ORDER.findIndex(o=>o.id===auCur.id);const o=ORDER[(i+d+ORDER.length)%ORDER.length];playFull(o.id,o.btn,o.st,o.bar)}
@@ -54,7 +54,7 @@ AU.addEventListener('ended',()=>next(1));
 AU.addEventListener('timeupdate',()=>{if(!auCur)return;const d=AU.duration||1;auCur.stEl.textContent=fmt(AU.currentTime)+' / '+fmt(d);auCur.barEl.style.width=(AU.currentTime/d*100)+'%'});
 const TT={};
 async function play(id,mode,btn,stEl,barEl,A,B){
- if(mode=='full'){playFull(id,btn,stEl,barEl);return}
+ if(mode=='full'||mode=='rep'){playFull(id,btn,stEl,barEl,mode=='rep');return}
  stopAU();
  if(cur&&cur.btn===btn){stop();stEl.textContent='已停止';return}
  stop();stEl.textContent='載入中…';const b=await get(id);ac();
@@ -77,6 +77,6 @@ T.forEach((t,i)=>{const d=document.createElement('div');d.className='tr';d.inner
  ['a','b'].forEach(k=>{const id='t'+(i+1)+k,lp=t.v[k];const v=document.createElement('div');v.className='v';
   v.innerHTML='<b>'+k.toUpperCase()+'</b>'+({t1b:1,t2a:1,t3a:1,t4a:1,t5b:1,t7b:1,t9b:1,t10b:1,t11b:1}[id]?'<span style="color:#8fd79a;font-size:13px">✓ 已選定</span>':'');const st=document.createElement('div');st.className='st';st.textContent='—';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
   const mk=(lab,mode)=>{const bt=document.createElement('button');bt.textContent=lab;bt.onclick=()=>play(id,mode,bt,st,bar.firstChild,lp&&lp[0],lp&&lp[1]);v.appendChild(bt)};
-  mk('完整','full');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
+  mk('完整','full');if(!lp)mk('重複播放','rep');TT[id]=t.n+' '+k.toUpperCase();ORDER.push({id,btn:v.querySelector('button'),st,bar:bar.firstChild});if(lp){mk('循環','loop');mk('聽接縫','seam')}
   v.appendChild(bar);v.appendChild(st);d.appendChild(v)});Lw.appendChild(d)});
 </script></body></html>
